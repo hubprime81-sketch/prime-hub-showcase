@@ -112,8 +112,8 @@
   .field select option{color:#132029}
   .field.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .err{color:#ffb4a8;font-size:.78rem;margin-top:4px;display:none}
-  .field.bad input,.field.bad select{border-color:#e05c4b}
-  .field.bad .err{display:block}
+  .bad input,.bad select{border-color:#e05c4b}
+  .bad .err{display:block}
   .done-card{display:none;background:rgba(47,169,140,.12);border:1px solid rgba(47,169,140,.4);border-radius:16px;padding:22px;text-align:center}
   .done-card.show{display:block;animation:pop .3s ease}
   @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
@@ -377,7 +377,7 @@
   var form = document.getElementById('quoteForm');
   var done = document.getElementById('quoteDone');
 
-  function bad(el, on){ el.closest('.field').classList.toggle('bad', on); }
+  function bad(el, on){ el.parentElement.classList.toggle('bad', on); }
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
