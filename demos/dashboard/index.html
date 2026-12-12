@@ -169,6 +169,7 @@
   var period = 30;
 
   function fmt(n) { return Math.round(n).toLocaleString('ar-EG'); }
+  function ar(n) { return Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); }
   function fmtMoney(n) { return Math.round(n).toLocaleString('ar-EG') + ' ج.م'; }
 
   /* deterministic pseudo-random */
@@ -226,7 +227,7 @@
       var y = padT + (g / gl) * (H - padT - padB);
       var val = max - (g / gl) * (max - min);
       grid += '<line x1="0" y1="' + y.toFixed(1) + '" x2="' + W + '" y2="' + y.toFixed(1) + '" stroke="#eef1f6" stroke-width="1"/>' +
-              '<text x="' + (W - 4) + '" y="' + (y - 4).toFixed(1) + '" font-size="9" fill="#a9b4c4" text-anchor="end">' + fmt(val / 1000) + 'k</text>';
+              '<text x="' + (W - 4) + '" y="' + (y - 4).toFixed(1) + '" font-size="9" fill="#a9b4c4" text-anchor="end">' + ar(Math.round(val / 1000)) + ' ألف</text>';
     }
 
     var pts = data.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
@@ -289,11 +290,11 @@
       acc += dash;
     });
     html += '<text x="' + c + '" y="' + (c - 4) + '" text-anchor="middle" font-size="11" fill="#71809a">إجمالي</text>' +
-      '<text x="' + c + '" y="' + (c + 16) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2138">' + fmt(total / 1000) + 'k</text>';
+      '<text x="' + c + '" y="' + (c + 16) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#0f2138">' + ar(Math.round(total / 1000)) + ' ألف</text>';
     svg.innerHTML = html;
 
     document.getElementById('donutLegend').innerHTML = items.map(function (it) {
-      return '<div><i style="background:' + it.c + '"></i>' + it.n + '<b>' + Math.round(it.v / total * 100) + '%</b></div>';
+      return '<div><i style="background:' + it.c + '"></i>' + it.n + '<b>' + ar(Math.round(it.v / total * 100)) + '%</b></div>';
     }).join('');
   }
 
@@ -353,12 +354,12 @@
     countUp(document.getElementById('k1'), total, true);
     countUp(document.getElementById('k2'), orders, false);
     countUp(document.getElementById('k3'), avg, true);
-    document.getElementById('k4').textContent = (22.4 * rate).toFixed(1) + '%';
+    document.getElementById('k4').textContent = ar((22.4 * rate).toFixed(1)) + '%';
 
-    document.getElementById('d1').textContent = '▲ ' + (9 + p / 40).toFixed(1) + '%';
-    document.getElementById('d2').textContent = '▲ ' + (6 + p / 55).toFixed(1) + '%';
-    document.getElementById('d3').textContent = '▲ ' + (2.8 + p / 300).toFixed(1) + '%';
-    document.getElementById('d4').textContent = '▼ ' + (0.8 + p / 900).toFixed(1) + '%';
+    document.getElementById('d1').textContent = '▲ ' + ar((9 + p / 40).toFixed(1)) + '%';
+    document.getElementById('d2').textContent = '▲ ' + ar((6 + p / 55).toFixed(1)) + '%';
+    document.getElementById('d3').textContent = '▲ ' + ar((2.8 + p / 300).toFixed(1)) + '%';
+    document.getElementById('d4').textContent = '▼ ' + ar((0.8 + p / 900).toFixed(1)) + '%';
 
     var sp = data.slice(-12);
     sparkline(document.getElementById('sp1'), sp, '#C9A227');

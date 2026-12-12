@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام مخزون — مصنع النور</title>
+<meta name="description" content="نظام مخزون: أرصدة، حد أدنى، حركات استلام وصرف، وتنبيهات نقص — ديمو من برايم هب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314202b'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%2370d39a'%3EW%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root{
+    --ink:#14202b; --ink2:#243546; --body:#465a6b; --muted:#7d8f9e;
+    --line:rgba(20,32,43,.12); --soft:#f6f8fa;
+    --green:#2f9e6e; --amber:#d99427; --red:#c9483a;
+  }
+  body{background:#f6f8fa}
+  .wh-head{position:sticky;top:44px;z-index:50;background:rgba(246,248,250,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .wh-head .container{display:flex;align-items:center;gap:14px;height:70px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--ink)}
+  .logo .m{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#70d39a;display:grid;place-items:center;font-family:Georgia,serif;font-size:1.25rem;font-weight:700}
+  .logo small{display:block;font-size:.68rem;color:var(--muted);font-weight:600;line-height:1}
+  .wrap3{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .kpi b{display:block;font-size:1.45rem;color:var(--ink);font-weight:800;line-height:1.3}
+  .kpi span{font-size:.78rem;color:var(--muted)}
+  .kpi .sub{font-size:.72rem;margin-top:4px;font-weight:700}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .panel-head b{color:var(--ink)}
+  .tools{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
+  .tools input{padding:9px 13px;border-radius:10px;border:1px solid var(--line);font-family:inherit;font-size:.85rem;outline:none;background:var(--soft);min-width:180px}
+  .tools input:focus{border-color:var(--green);background:#fff}
+  .chip-btn{padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:.82rem;font-weight:700;color:var(--body);cursor:pointer}
+  .chip-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  table{width:100%;border-collapse:collapse;font-size:.86rem}
+  th{text-align:start;font-size:.74rem;color:var(--muted);font-weight:700;padding:11px 12px;background:#fbfcfd;border-bottom:1px solid var(--line)}
+  td{padding:11px 12px;border-bottom:1px solid rgba(20,32,43,.06);color:var(--ink);vertical-align:middle}
+  tr:hover td{background:#fcfdfe}
+  .code{font-family:monospace;font-size:.78rem;color:var(--muted)}
+  .badge{font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .b-ok{background:rgba(47,158,110,.13);color:#1f7a54}
+  .b-low{background:rgba(217,148,39,.16);color:#96650f}
+  .b-out{background:rgba(201,72,58,.13);color:#a5352a}
+  .bar{height:6px;border-radius:4px;background:#eef2f5;overflow:hidden;width:88px}
+  .bar i{display:block;height:100%;border-radius:4px;background:var(--green)}
+  .bar i.low{background:var(--amber)}
+  .bar i.out{background:var(--red)}
+  .acts{display:flex;gap:6px}
+  .acts button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:.76rem;font-weight:700;cursor:pointer;color:var(--body)}
+  .acts button.in:hover{border-color:var(--green);color:#1f7a54}
+  .acts button.out:hover{border-color:var(--red);color:#a5352a}
+  .two-col{display:grid;grid-template-columns:1.55fr .95fr;gap:16px;align-items:start}
+  @media(max-width:980px){.two-col{grid-template-columns:1fr}}
+  .log-item{display:flex;gap:10px;padding:11px 16px;border-bottom:1px solid rgba(20,32,43,.06);font-size:.83rem}
+  .log-item .ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.8rem;flex:0 0 auto}
+  .log-item .ic.in{background:rgba(47,158,110,.13);color:#1f7a54}
+  .log-item .ic.out{background:rgba(201,72,58,.11);color:#a5352a}
+  .log-item b{color:var(--ink);font-weight:700}
+  .log-item .tm{margin-inline-start:auto;color:var(--muted);font-size:.74rem;white-space:nowrap}
+  .modal{position:fixed;inset:0;background:rgba(15,23,32,.55);z-index:90;display:none;place-items:center;padding:16px}
+  .modal.show{display:grid}
+  .modal .box{background:#fff;border-radius:18px;width:100%;max-width:400px;padding:22px;animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .fld{margin-bottom:12px}
+  .fld label{display:block;font-size:.8rem;font-weight:700;color:var(--body);margin-bottom:5px}
+  .fld input,.fld select{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);font-family:inherit;font-size:.88rem;outline:none;background:var(--soft)}
+  .fld input:focus,.fld select:focus{border-color:var(--green);background:#fff}
+  .empty{text-align:center;color:var(--muted);font-size:.85rem;padding:34px 10px}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script>PH.demoBar({title:'نظام مخزون — مصنع النور', back:'../../'});</script>
+
+<header class="wh-head">
+  <div class="container">
+    <a class="logo" href="./"><span class="m">W</span><span>مخزن مصنع النور<small>خامات ومستلزمات إنتاج</small></span></a>
+    <span class="spacer" style="flex:1"></span>
+    <span class="badge b-ok" id="syncBadge">متزامن</span>
+  </div>
+</header>
+
+<div class="wrap3">
+  <div class="kpis">
+    <div class="kpi"><b id="kValue">0 ج.م</b><span>قيمة المخزون الحالية</span></div>
+    <div class="kpi"><b id="kItems">0</b><span>أصناف في المخزن</span></div>
+    <div class="kpi"><b id="kLow">0</b><span>أصناف تحت الحد الأدنى</span><div class="sub" style="color:#96650f">محتاجة طلب شراء</div></div>
+    <div class="kpi"><b id="kMoves">0</b><span>حركات النهاردة</span><div class="sub" style="color:var(--muted)">استلام وصرف</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-head">
+        <b>أرصدة الأصناف</b>
+        <div class="tools">
+          <input id="q" placeholder="دوّر بالكود أو الاسم…">
+          <button class="chip-btn" data-f="all">الكل</button>
+          <button class="chip-btn" data-f="low">تحت الحد</button>
+          <button class="chip-btn" data-f="out">خلص</button>
+        </div>
+      </div>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>الصنف</th><th>الرصيد</th><th>الحد الأدنى</th><th>الحالة</th><th>آخر حركة</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><b>آخر الحركات</b><span class="badge" id="logCount">0</span></div>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mvModal">
+  <div class="box">
+    <h3 style="margin-top:0" id="mvTitle">حركة مخزن</h3>
+    <p class="small muted" id="mvItem" style="margin-top:-6px"></p>
+    <div class="fld"><label>الكمية</label><input id="mvQty" type="number" inputmode="numeric" placeholder="مثال: 500"></div>
+    <div class="fld"><label>السبب</label>
+      <select id="mvReason">
+        <option>توريد من المورد</option>
+        <option>صرف لخط الإنتاج</option>
+        <option>مرتجع من الإنتاج</option>
+        <option>تسوية جرد</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-outline" style="flex:1" id="mvCancel">إلغاء</button>
+      <button class="btn" style="flex:1.3" id="mvSave">تأكيد الحركة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ph_stock_v1';
+  var ITEMS = [
+    { id:'RM-101', name:'حبيبات PET شفاف', unit:'كجم', stock: 2400, min: 1000, cost: 38 },
+    { id:'RM-102', name:'حبيبات HDPE', unit:'كجم', stock: 620, min: 800, cost: 44 },
+    { id:'RM-103', name:'ماستر باتش أبيض', unit:'كجم', stock: 140, min: 120, cost: 95 },
+    { id:'RM-104', name:'ماستر باتش أزرق', unit:'كجم', stock: 0, min: 80, cost: 105 },
+    { id:'PK-201', name:'كرتون تغليف ٥ طبقات', unit:'قطعة', stock: 5200, min: 2000, cost: 6.5 },
+    { id:'PK-202', name:'شرنك رول ٥٠ سم', unit:'رول', stock: 34, min: 40, cost: 210 },
+    { id:'PK-203', name:'استيكر باركود', unit:'لفة', stock: 210, min: 100, cost: 18 },
+    { id:'SP-301', name:'أغطية ٣٨ مم', unit:'قطعة', stock: 48000, min: 20000, cost: 0.25 },
+    { id:'SP-302', name:'فلاتر خط البثق', unit:'قطعة', stock: 7, min: 12, cost: 640 },
+    { id:'SP-303', name:'زيوت تشحيم', unit:'لتر', stock: 95, min: 60, cost: 78 }
+  ];
+
+  var state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+    items: ITEMS,
+    log: [
+      { t: Date.now() - 3600000 * 2, id: 'RM-101', dir: 'in', qty: 800, reason: 'توريد من المورد', by: 'أحمد ش' },
+      { t: Date.now() - 3600000 * 3, id: 'SP-301', dir: 'out', qty: 5000, reason: 'صرف لخط الإنتاج', by: 'محمود ع' },
+      { t: Date.now() - 3600000 * 5, id: 'PK-202', dir: 'out', qty: 6, reason: 'صرف لخط الإنتاج', by: 'سيد ف' },
+      { t: Date.now() - 3600000 * 26, id: 'RM-104', dir: 'out', qty: 40, reason: 'صرف لخط الإنتاج', by: 'محمود ع' }
+    ]
+  };
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  var filter = 'all', query = '';
+
+  function status(it) {
+    if (it.stock <= 0) return 'out';
+    if (it.stock <= it.min) return 'low';
+    return 'ok';
+  }
+  function statusLabel(s) { return s === 'out' ? 'خلص' : (s === 'low' ? 'تحت الحد' : 'متاح'); }
+  function money(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م'; }
+  function num(n) { return n.toLocaleString('en-US'); }
+
+  function render() {
+    var list = state.items.filter(function (it) {
+      var s = status(it);
+      var okF = filter === 'all' || (filter === 'low' && s === 'low') || (filter === 'out' && s === 'out');
+      var okQ = !query || it.name.indexOf(query) > -1 || it.id.toLowerCase().indexOf(query.toLowerCase()) > -1;
+      return okF && okQ;
+    });
+
+    document.getElementById('tbody').innerHTML = list.length ? list.map(function (it) {
+      var s = status(it);
+      var pct = Math.min(100, Math.round(it.stock / Math.max(it.min * 2, 1) * 100));
+      var last = state.log.filter(function (l) { return l.id === it.id; })
+        .sort(function (a, b) { return b.t - a.t; })[0];
+      var lastTxt = last ? (last.dir === 'in' ? '+' : '−') + num(last.qty) + ' ' + it.unit : '—';
+      return '<tr><td><b>' + it.name + '</b><div class="code">' + it.id + '</div></td>' +
+        '<td><b>' + num(it.stock) + '</b> <span class="small muted">' + it.unit + '</span>' +
+        '<div style="margin-top:5px"><div class="bar"><i class="' + (s === 'ok' ? '' : s) + '" style="width:' + pct + '%"></i></div></div></td>' +
+        '<td>' + num(it.min) + '</td>' +
+        '<td><span class="badge b-' + s + '">' + statusLabel(s) + '</span></td>' +
+        '<td class="small muted">' + lastTxt + '</td>' +
+        '<td><div class="acts"><button class="in" data-in="' + it.id + '">استلام</button>' +
+        '<button class="out" data-out="' + it.id + '">صرف</button></div></td></tr>';
+    }).join('') : '<tr><td colspan="6"><div class="empty">مفيش أصناف مطابقة.</div></td></tr>';
+
+    var value = state.items.reduce(function (s, it) { return s + it.stock * it.cost; }, 0);
+    document.getElementById('kValue').textContent = money(value);
+    document.getElementById('kItems').textContent = num(state.items.length);
+    document.getElementById('kLow').textContent = num(state.items.filter(function (it) { return status(it) !== 'ok'; }).length);
+    var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+    var todays = state.log.filter(function (l) { return l.t >= dayStart.getTime(); });
+    document.getElementById('kMoves').textContent = num(todays.length);
+
+    renderLog();
+  }
+
+  function renderLog() {
+    var log = state.log.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 12);
+    document.getElementById('logCount').textContent = log.length;
+    var el = document.getElementById('log');
+    if (!log.length) { el.innerHTML = '<div class="empty">مفيش حركات لسه.</div>'; return; }
+    el.innerHTML = log.map(function (l) {
+      var it = state.items.filter(function (i) { return i.id === l.id; })[0] || { name: l.id, unit: '' };
+      var d = new Date(l.t);
+      var tm = d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      var day = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+      return '<div class="log-item"><span class="ic ' + l.dir + '">' + (l.dir === 'in' ? '↓' : '↑') + '</span>' +
+        '<div><b>' + it.name + '</b><div class="small muted">' + (l.dir === 'in' ? 'استلام' : 'صرف') + ' ' + num(l.qty) + ' ' + it.unit + ' · ' + l.reason + '</div></div>' +
+        '<span class="tm">' + day + ' ' + tm + '</span></div>';
+    }).join('');
+  }
+
+  /* movement modal */
+  var modal = document.getElementById('mvModal'), mvId = null, mvDir = 'in';
+  document.body.addEventListener('click', function (e) {
+    var inB = e.target.closest('[data-in]'), outB = e.target.closest('[data-out]');
+    if (!inB && !outB) return;
+    mvId = (inB || outB).dataset.in || (inB || outB).dataset.out;
+    mvDir = inB ? 'in' : 'out';
+    var it = state.items.filter(function (i) { return i.id === mvId; })[0];
+    document.getElementById('mvTitle').textContent = (mvDir === 'in' ? 'استلام مخزون' : 'صرف من المخزون');
+    document.getElementById('mvItem').textContent = it.name + ' — الرصيد الحالي: ' + num(it.stock) + ' ' + it.unit;
+    document.getElementById('mvQty').value = '';
+    document.getElementById('mvReason').value = mvDir === 'in' ? 'توريد من المورد' : 'صرف لخط الإنتاج';
+    modal.classList.add('show');
+  });
+  document.getElementById('mvCancel').onclick = function () { modal.classList.remove('show'); };
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('show'); });
+
+  document.getElementById('mvSave').onclick = function () {
+    var qty = parseFloat(document.getElementById('mvQty').value || '0');
+    if (!(qty > 0)) { PH.toast('اكتب كمية صحيحة', 'bad'); return; }
+    var it = state.items.filter(function (i) { return i.id === mvId; })[0];
+    if (mvDir === 'out' && qty > it.stock) { PH.toast('الكمية أكبر من الرصيد المتاح', 'bad'); return; }
+    it.stock += mvDir === 'in' ? qty : -qty;
+    state.log.push({ t: Date.now(), id: it.id, dir: mvDir, qty: qty, reason: document.getElementById('mvReason').value, by: 'أنت' });
+    save(); modal.classList.remove('show'); render();
+    PH.toast((mvDir === 'in' ? 'تم استلام ' : 'تم صرف ') + num(qty) + ' ' + it.unit, 'ok');
+  };
+
+  document.getElementById('q').addEventListener('input', function () { query = this.value.trim(); render(); });
+  document.querySelectorAll('.chip-btn').forEach(function (b) {
+    b.onclick = function () {
+      filter = b.dataset.f;
+      document.querySelectorAll('.chip-btn').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); render();
+    };
+  });
+  document.querySelector('.chip-btn[data-f="all"]').classList.add('on');
+
+  render();
+})();
+</script>
+</body>
+</html>

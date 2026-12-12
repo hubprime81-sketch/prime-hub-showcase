@@ -25,9 +25,16 @@
   </div>
 
   <div class="kds-cols">
-    <div class="kcol"><h2>طلبات جديدة <span class="c" id="cNew">0</span></h2><div id="colNew"></div></div>
-    <div class="kcol"><h2>جاري التحضير <span class="c" id="cPrep">0</span></h2><div id="colPrep"></div></div>
-    <div class="kcol"><h2>جاهز للتسليم <span class="c" id="cReady">0</span></h2><div id="colReady"></div></div>
+    <div class="kcol"><h2>طلبات جديدة <span class="c" id="cNew">0</span></h2><div id="colNew" style="flex:1;display:flex;flex-direction:column"></div></div>
+    <div class="kcol"><h2>جاري التحضير <span class="c" id="cPrep">0</span></h2><div id="colPrep" style="flex:1;display:flex;flex-direction:column"></div></div>
+    <div class="kcol"><h2>جاهز للتسليم <span class="c" id="cReady">0</span></h2><div id="colReady" style="flex:1;display:flex;flex-direction:column"></div></div>
+  </div>
+  <div class="kds-foot">
+    <span>آخر طلب اتسلّم: <b id="lastDone">—</b></span>
+    <span>·</span>
+    <span>إجمالي أوردرات النهاردة: <b id="todayCount">0</b></span>
+    <span style="flex:1"></span>
+    <span>الشاشة بتحدّث لوحدها — من غير ما تعمل ريفريش</span>
   </div>
 </div>
 
@@ -60,10 +67,24 @@
     open.forEach(function (o) { if (groups[o.status]) groups[o.status].push(o); });
 
     var map = { new: 'colNew', preparing: 'colPrep', ready: 'colReady' };
+    var empty = {
+      new: ['☕', 'مفيش طلبات جديدة', 'أول ما عميل يطلب من المنيو هتلاقيه هنا'],
+      preparing: ['⏱', 'مفيش حاجة بتتحضّر', 'اضغط «ابدأ التحضير» على أي طلب جديد'],
+      ready: ['✓', 'مفيش طلبات مستنية التسليم', 'الطلبات الجاهزة بتظهر هنا']
+    };
     ['new', 'preparing', 'ready'].forEach(function (k) {
       var el = document.getElementById(map[k]);
-      el.innerHTML = groups[k].length ? groups[k].map(card).join('') : '<div class="kempty">مفيش طلبات هنا</div>';
+      el.innerHTML = groups[k].length ? groups[k].map(card).join('') :
+        '<div class="kempty"><span class="kicon">' + empty[k][0] + '</span><b>' + empty[k][1] + '</b>' +
+        '<span>' + empty[k][2] + '</span>' +
+        (k === 'new' ? '<a href="menu.html?t=7" target="_blank">جرّب تطلب من منيو العميل ↗</a>' : '') + '</div>';
     });
+    var done = CAFE.orders().filter(function (o) { return o.status === 'paid' || o.status === 'served'; })
+      .sort(function (a, b) { return (b.paidAt || b.createdAt) - (a.paidAt || a.createdAt); })[0];
+    document.getElementById('lastDone').textContent = done
+      ? new Date(done.paidAt || done.createdAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      : '—';
+    document.getElementById('todayCount').textContent = CAFE.orders().length;
     document.getElementById('cNew').textContent = groups.new.length;
     document.getElementById('cPrep').textContent = groups.preparing.length;
     document.getElementById('cReady').textContent = groups.ready.length;

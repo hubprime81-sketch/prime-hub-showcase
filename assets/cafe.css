@@ -144,12 +144,12 @@ a{color:inherit;text-decoration:none}
 .modal .box{background:#fff;border-radius:20px;width:100%;max-width:420px;padding:22px;box-shadow:0 30px 60px -25px rgba(0,0,0,.5)}
 
 /* ---------- kitchen ---------- */
-.kds{background:#0d1a15;min-height:100vh;color:#dbe6e0;padding:14px}
+.kds{background:#0d1a15;min-height:calc(100vh - 45px);color:#dbe6e0;padding:14px;display:flex;flex-direction:column}
 .kds-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
 .kds-head h1{color:#fff;font-size:1.1rem;margin:0}
-.kds-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kds-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;flex:1}
 @media(max-width:900px){.kds-cols{grid-template-columns:1fr}}
-.kcol{background:#12241d;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px;min-height:200px}
+.kcol{background:#12241d;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px;min-height:220px;display:flex;flex-direction:column}
 .kcol h2{color:#9fb5ab;font-size:.82rem;letter-spacing:.5px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .kcol h2 .c{background:rgba(255,255,255,.1);color:#fff;font-size:.7rem;padding:2px 8px;border-radius:999px}
 .kcard{background:#183a2e;border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:12px;margin-bottom:10px;animation:kin .25s ease}
@@ -167,7 +167,13 @@ a{color:inherit;text-decoration:none}
 .a-start{background:var(--copper);color:#2a1a09}
 .a-ready{background:#2f9e6e;color:#06251a}
 .a-done{background:rgba(255,255,255,.14);color:#dbe6e0}
-.kempty{color:#5f7a6e;font-size:.8rem;text-align:center;padding:26px 0}
+.kempty{color:#5f7a6e;font-size:.82rem;text-align:center;padding:26px 0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.kempty .kicon{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.05);border:1px dashed rgba(255,255,255,.14);display:grid;place-items:center;font-size:1.2rem;color:#6f8f81}
+.kempty b{color:#8fa79c;font-size:.86rem;font-weight:700}
+.kempty span{font-size:.75rem;color:#5f7a6e}
+.kempty a{color:var(--copper-2);font-weight:700;font-size:.78rem;text-decoration:underline}
+.kds-foot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:.76rem;color:#6f8f81}
+.kds-foot b{color:#a9c4b8}
 
 /* ---------- receipt ---------- */
 .receipt-wrap{max-width:420px;margin:26px auto;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:24px;position:relative}
