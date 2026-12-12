@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عروض أسعار تتولد لوحدها — شركة النور</title>
+<meta name="description" content="مولّد عروض أسعار: اختار البنود، الأسعار والضريبة بتتحسب لوحدها، ويطلع عرض جاهز للطباعة — ديمو من برايم هب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d2f4a'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%2383c7f5'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root{--ink:#0d2f4a;--body:#44606f;--muted:#7d94a1;--line:rgba(13,47,74,.12);--soft:#f5f9fc;--blue:#2f6fd0;--green:#2f9e6e}
+  body{background:#f5f9fc}
+  .head{position:sticky;top:44px;z-index:50;background:rgba(245,249,252,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .head .container{display:flex;align-items:center;gap:14px;height:70px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--ink)}
+  .logo .m{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#83c7f5;display:grid;place-items:center;font-family:Georgia,serif;font-size:1.25rem;font-weight:700}
+  .logo small{display:block;font-size:.68rem;color:var(--muted);font-weight:600;line-height:1}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 50px}
+  .cols{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .panel-head b{color:var(--ink);font-size:.92rem}
+  .cat-item{display:flex;gap:10px;align-items:center;padding:10px 15px;border-bottom:1px solid rgba(13,47,74,.06)}
+  .cat-item .nm{font-size:.85rem;color:var(--ink);font-weight:700}
+  .cat-item .sp{font-size:.72rem;color:var(--muted)}
+  .cat-item .pr{font-size:.82rem;font-weight:800;color:var(--blue);margin-inline-start:auto}
+  .cat-item button{padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:.76rem;font-weight:700;cursor:pointer;color:var(--body)}
+  .cat-item button:hover{border-color:var(--blue);color:var(--ink)}
+  .fld{margin-bottom:10px}
+  .fld label{display:block;font-size:.78rem;font-weight:700;color:var(--body);margin-bottom:4px}
+  .fld input,.fld select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-family:inherit;font-size:.86rem;outline:none;background:var(--soft)}
+  .fld input:focus,.fld select:focus{border-color:var(--blue);background:#fff}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .line{display:grid;grid-template-columns:1fr 62px 84px 30px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.83rem}
+  .line input{width:100%;padding:7px;border-radius:7px;border:1px solid var(--line);font-family:inherit;font-size:.8rem;outline:none;background:#fff}
+  .line .x{border:none;background:none;color:#c9483a;cursor:pointer;font-size:1rem}
+  .tot{font-size:.85rem}
+  .tot div{display:flex;justify-content:space-between;padding:3px 0;color:var(--body)}
+  .tot .g{font-weight:800;color:var(--ink);font-size:1rem;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+  .btn-blue{background:linear-gradient(180deg,#4a86e8,var(--blue));color:#fff}
+  .doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;font-size:.85rem;max-width:620px;margin:0 auto}
+  .doc .top{display:flex;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+  .doc h2{font-size:1.05rem;margin:0;color:var(--ink)}
+  .doc .meta{font-size:.76rem;color:var(--muted);text-align:end}
+  .doc table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.82rem}
+  .doc th{text-align:start;font-size:.74rem;color:var(--muted);padding:7px 6px;border-bottom:1px solid var(--line);background:var(--soft)}
+  .doc td{padding:8px 6px;border-bottom:1px solid rgba(13,47,74,.07);color:var(--ink)}
+  .doc .t{display:flex;justify-content:space-between;padding:3px 0}
+  .doc .t.g{font-weight:800;color:var(--ink);font-size:1rem;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+  .terms{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.76rem;color:var(--body);margin-top:12px;line-height:1.8}
+  .modal{position:fixed;inset:0;background:rgba(10,30,45,.55);z-index:90;display:none;place-items:center;padding:16px;overflow:auto}
+  .modal.show{display:grid}
+  .modal .box{background:#fff;border-radius:16px;width:100%;max-width:680px;padding:20px}
+  .empty{text-align:center;color:var(--muted);font-size:.84rem;padding:26px 10px}
+  @media print{.no-print{display:none!important}body{background:#fff}.modal{position:static;display:block;background:#fff;padding:0}.modal .box{box-shadow:none;max-width:none;padding:0}}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script>PH.demoBar({title:'عروض أسعار — شركة النور', back:'../../'});</script>
+
+<header class="head">
+  <div class="container">
+    <a class="logo" href="./"><span class="m">Q</span><span>شركة النور — عروض الأسعار<small>بيتولد لوحده من البنود</small></span></a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="cols">
+    <div class="panel">
+      <div class="panel-head"><b>كتالوج الأصناف</b><span class="small muted">دوس «أضف» يتحسب لوحده</span></div>
+      <div id="catalog"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><b>عرض السعر</b><span class="small muted" id="qno">رقم العرض بيتولد عند الحفظ</span></div>
+      <div style="padding:14px">
+        <div class="row2">
+          <div class="fld"><label>العميل</label><input id="client" placeholder="اسم الشركة / العميل"></div>
+          <div class="fld"><label>صلاحية العرض</label>
+            <select id="valid"><option value="7">٧ أيام</option><option value="15" selected>١٥ يوم</option><option value="30">٣٠ يوم</option></select>
+          </div>
+        </div>
+        <div id="lines"></div>
+        <div class="row2" style="margin-top:10px">
+          <div class="fld"><label>خصم (ج.م)</label><input id="disc" type="number" value="0"></div>
+          <div class="fld"><label>ضريبة (%)</label><input id="vat" type="number" value="14"></div>
+        </div>
+        <div class="tot" id="totals"></div>
+        <button class="btn btn-blue btn-block" id="gen" style="margin-top:12px">توليد عرض السعر</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-head"><b>عروض اتعملت</b><span class="badge" id="savedCount" style="font-size:.7rem;font-weight:800;background:var(--soft);padding:2px 9px;border-radius:999px;color:var(--body)">0</span></div>
+    <div id="saved"></div>
+  </div>
+</div>
+
+<div class="modal" id="mDoc">
+  <div class="box">
+    <div class="no-print" style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn btn-outline btn-sm" id="closeDoc">إغلاق</button>
+      <button class="btn btn-outline btn-sm" id="printDoc">طباعة</button>
+    </div>
+    <div id="docBody"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ph_quotes_v1';
+  var CATALOG = [
+    { c: 'عبوة PET ١ لتر', sp: 'غذائي — ٥٢ جرام', p: 1.85 },
+    { c: 'عبوة HDPE ٢ لتر', sp: 'كيماوي — ٩٠ جرام', p: 3.2 },
+    { c: 'كيس تعبئة ٢٥ كجم', sp: 'بولي بروبلين منسوج', p: 4.1 },
+    { c: 'فيلم شرنك ٥٠ سم', sp: '٢٣ ميكرون — كجم', p: 38 },
+    { c: 'فيلم استرتش', sp: '٥٠٠ مم — كجم', p: 42 },
+    { c: 'غطاء ضغط ٣٨ مم', sp: 'HDPE مبطن', p: 0.25 },
+    { c: 'كرتون تغليف ٥ طبقات', sp: 'مقاس ٦٠×٤٠×٤٠', p: 6.5 },
+    { c: 'استيكر باركود', sp: 'لفة ١٠٠٠ استيكر', p: 18 }
+  ];
+  var lines = [], saved = JSON.parse(localStorage.getItem(KEY) || '[]');
+  function save() { localStorage.setItem(KEY, JSON.stringify(saved)); }
+  function money(n) { return (Math.round(n * 100) / 100).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' ج.م'; }
+
+  /* catalog */
+  document.getElementById('catalog').innerHTML = CATALOG.map(function (it, i) {
+    return '<div class="cat-item"><div><div class="nm">' + it.c + '</div><div class="sp">' + it.sp + '</div></div>' +
+      '<span class="pr">' + money(it.p) + '</span><button data-add="' + i + '">أضف</button></div>';
+  }).join('');
+
+  document.getElementById('catalog').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add]'); if (!b) return;
+    var it = CATALOG[+b.dataset.add];
+    var ex = lines.filter(function (l) { return l.c === it.c; })[0];
+    if (ex) ex.q++; else lines.push({ c: it.c, p: it.p, q: 100 });
+    renderLines();
+  });
+
+  function renderLines() {
+    var el = document.getElementById('lines');
+    el.innerHTML = lines.length ? lines.map(function (l, i) {
+      return '<div class="line"><span>' + l.c + '</span>' +
+        '<input type="number" value="' + l.q + '" data-q="' + i + '" title="الكمية">' +
+        '<input type="number" value="' + l.p + '" data-p="' + i + '" title="سعر الوحدة">' +
+        '<button class="x" data-del="' + i + '">✕</button></div>';
+    }).join('') : '<div class="empty">أضف بنود من الكتالوج.</div>';
+    renderTotals();
+  }
+
+  document.getElementById('lines').addEventListener('input', function (e) {
+    if (e.target.dataset.q !== undefined) lines[+e.target.dataset.q].q = parseFloat(e.target.value || '0');
+    if (e.target.dataset.p !== undefined) lines[+e.target.dataset.p].p = parseFloat(e.target.value || '0');
+    renderTotals();
+  });
+  document.getElementById('lines').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-del]'); if (!d) return;
+    lines.splice(+d.dataset.del, 1); renderLines();
+  });
+
+  function calc() {
+    var sub = lines.reduce(function (s, l) { return s + l.q * l.p; }, 0);
+    var disc = parseFloat(document.getElementById('disc').value || '0');
+    var vatP = parseFloat(document.getElementById('vat').value || '0');
+    var vat = (sub - disc) * vatP / 100;
+    return { sub: sub, disc: disc, vat: vat, vatP: vatP, total: sub - disc + vat };
+  }
+  function renderTotals() {
+    var t = calc();
+    document.getElementById('totals').innerHTML =
+      '<div><span>المجموع</span><b>' + money(t.sub) + '</b></div>' +
+      '<div><span>خصم</span><b>' + money(t.disc) + '</b></div>' +
+      '<div><span>ضريبة ' + t.vatP + '٪</span><b>' + money(t.vat) + '</b></div>' +
+      '<div class="g"><span>الإجمالي</span><b>' + money(t.total) + '</b></div>';
+  }
+  document.getElementById('disc').addEventListener('input', renderTotals);
+  document.getElementById('vat').addEventListener('input', renderTotals);
+
+  /* generate */
+  var mDoc = document.getElementById('mDoc');
+  function docHtml(q) {
+    var t = q.totals;
+    return '<div class="doc"><div class="top"><div><h2>شركة النور للتجارة</h2>' +
+      '<div class="small muted">المنطقة الصناعية — العاشر من رمضان<br>٠١٠٠ ٠٠٠ ٠٠٠٠ · sales@alnour-plast.example</div></div>' +
+      '<div class="meta"><b style="font-size:1rem;color:#0d2f4a">عرض سعر ' + q.no + '</b><br>' +
+      'التاريخ: ' + new Date(q.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) + '<br>' +
+      'صالح لحد: ' + new Date(q.until).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) + '</div></div>' +
+      '<div style="padding:10px 0"><b>السيد/</b> ' + q.client + '</div>' +
+      '<table><thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>' +
+      q.lines.map(function (l) {
+        return '<tr><td>' + l.c + '</td><td>' + l.q.toLocaleString('ar-EG') + '</td><td>' + money(l.p) + '</td><td>' + money(l.q * l.p) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<div class="t"><span>المجموع</span><span>' + money(t.sub) + '</span></div>' +
+      (t.disc ? '<div class="t"><span>خصم</span><span>- ' + money(t.disc) + '</span></div>' : '') +
+      '<div class="t"><span>ضريبة قيمة مضافة ' + t.vatP + '٪</span><span>' + money(t.vat) + '</span></div>' +
+      '<div class="t g"><span>الإجمالي</span><span>' + money(t.total) + '</span></div>' +
+      '<div class="terms"><b>الشروط:</b><br>• العرض ساري لحد التاريخ المذكور أعلاه.<br>• الأسعار لا تشمل الشحن إلا لو مكتوب غير كده.<br>• مدة التوريد ٢–٣ أسابيع من تاريخ تأكيد الأوردر وبعد اعتماد العينة.<br>• طريقة الدفع: ٥٠٪ مقدم و٥٠٪ عند التسليم.</div></div>';
+  }
+
+  document.getElementById('gen').onclick = function () {
+    var client = document.getElementById('client').value.trim();
+    if (client.length < 2) { PH.toast('اكتب اسم العميل', 'bad'); return; }
+    if (!lines.length) { PH.toast('أضف بند واحد على الأقل', 'bad'); return; }
+    var days = parseInt(document.getElementById('valid').value, 10);
+    var q = {
+      no: 'QT-2026-' + (101 + saved.length),
+      client: client, at: Date.now(), until: Date.now() + days * 864e5,
+      lines: lines.slice(), totals: calc()
+    };
+    saved.unshift(q); save();
+    document.getElementById('qno').textContent = 'آخر عرض: ' + q.no;
+    document.getElementById('docBody').innerHTML = docHtml(q);
+    mDoc.classList.add('show');
+    renderSaved();
+    PH.toast('اتولد العرض ' + q.no, 'ok');
+  };
+
+  document.getElementById('closeDoc').onclick = function () { mDoc.classList.remove('show'); };
+  mDoc.addEventListener('click', function (e) { if (e.target === mDoc) mDoc.classList.remove('show'); });
+  document.getElementById('printDoc').onclick = function () { window.print(); };
+
+  function renderSaved() {
+    var el = document.getElementById('saved');
+    document.getElementById('savedCount').textContent = saved.length;
+    if (!saved.length) { el.innerHTML = '<div class="empty">مفيش عروض اتعملت لسه — أضف بنود ودوس «توليد عرض السعر».</div>'; return; }
+    el.innerHTML = saved.map(function (q, i) {
+      return '<div class="cat-item"><div><div class="nm">' + q.no + ' — ' + q.client + '</div>' +
+        '<div class="sp">' + new Date(q.at).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' · ' + q.lines.length + ' بند</div></div>' +
+        '<span class="pr">' + money(q.totals.total) + '</span><button data-view="' + i + '">عرض</button></div>';
+    }).join('');
+  }
+  document.getElementById('saved').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]'); if (!b) return;
+    document.getElementById('docBody').innerHTML = docHtml(saved[+b.dataset.view]);
+    mDoc.classList.add('show');
+  });
+
+  renderLines(); renderSaved();
+})();
+</script>
+</body>
+</html>

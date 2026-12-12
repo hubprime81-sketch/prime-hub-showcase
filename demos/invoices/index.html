@@ -76,6 +76,7 @@
   .stamp.due{color:var(--amber);border-color:var(--amber)}
   .stamp.late{color:var(--red);border-color:var(--red)}
   .empty{text-align:center;color:var(--muted);font-size:.85rem;padding:34px 10px}
+  @media(max-width:820px){.lower{grid-template-columns:1fr!important}}
   @media print{.no-print{display:none!important}body{background:#fff}.modal{position:static;background:#fff;display:block}.box{box-shadow:none;max-width:none}}
 </style>
 </head>
@@ -120,6 +121,17 @@
       </table>
     </div>
   </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px" class="lower">
+    <div class="panel">
+      <div class="panel-head"><b>أعمار الديون</b><span class="badge b-due" id="agingBadge">—</span></div>
+      <div style="padding:16px" id="aging"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><b>آخر التحصيلات</b></div>
+      <div id="payments" style="max-height:260px;overflow:auto"></div>
+    </div>
+  </div>
 </div>
 
 <!-- new invoice -->
@@ -161,15 +173,15 @@
 (function () {
   var KEY = 'ph_invoices_v1';
   var state = JSON.parse(localStorage.getItem(KEY) || 'null') || [
-    { no: 'INV-1041', client: 'مصنع الوفاء', date: daysAgo(26), due: daysAgo(-4), items: [{ d: 'حبيبات PET — ٢ طن', q: 2, p: 38000 }], disc: 0, vat: 14, status: 'paid' },
+    { no: 'INV-1041', client: 'مصنع الوفاء', date: daysAgo(26), due: daysAgo(-4), items: [{ d: 'حبيبات PET — ٢ طن', q: 2, p: 38000 }], disc: 0, vat: 14, status: 'paid', paidAt: daysAgo(20) },
     { no: 'INV-1042', client: 'دلتا للأغذية', date: daysAgo(18), due: daysAgo(-12), items: [{ d: 'كرتون تغليف', q: 2000, p: 6.5 }, { d: 'استيكر باركود', q: 40, p: 18 }], disc: 500, vat: 14, status: 'due' },
     { no: 'INV-1043', client: 'النيل للعصائر', date: daysAgo(45), due: daysAgo(15), items: [{ d: 'أغطية ٣٨ مم', q: 60000, p: 0.25 }], disc: 0, vat: 14, status: 'late' },
     { no: 'INV-1044', client: 'الشروق للعناية الشخصية', date: daysAgo(6), due: daysAgo(-24), items: [{ d: 'عبوات HDPE', q: 4000, p: 3.2 }], disc: 0, vat: 14, status: 'due' },
-    { no: 'INV-1045', client: 'حورس للأدوية البيطرية', date: daysAgo(60), due: daysAgo(30), items: [{ d: 'فيلم شرنك', q: 120, p: 210 }], disc: 1000, vat: 14, status: 'paid' }
+    { no: 'INV-1045', client: 'حورس للأدوية البيطرية', date: daysAgo(60), due: daysAgo(30), items: [{ d: 'فيلم شرنك', q: 120, p: 210 }], disc: 1000, vat: 14, status: 'paid', paidAt: daysAgo(55) }
   ];
   function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
   function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
-  function money(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ج.م'; }
+  function money(n) { return (Math.round(n * 100) / 100).toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' ج.م'; }
   function dstr(s) { var d = new Date(s); return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }); }
 
   function totals(inv) {
@@ -213,6 +225,43 @@
     document.getElementById('kDue').textContent = money(total - paid);
     document.getElementById('kLate').textContent = state.filter(function (i) { return realStatus(i) === 'late'; }).length;
     document.getElementById('countBadge').textContent = state.length + ' فاتورة';
+    renderAging();
+    renderPayments();
+  }
+
+  function renderAging() {
+    var buckets = [{ n: 'لم تستحق بعد', from: -9999, to: -1, v: 0, c: '#2f9e6e' },
+                   { n: '٠–٣٠ يوم', from: 0, to: 30, v: 0, c: '#d99427' },
+                   { n: '٣١–٦٠ يوم', from: 31, to: 60, v: 0, c: '#e07a3f' },
+                   { n: '+٦٠ يوم', from: 61, to: 99999, v: 0, c: '#c9483a' }];
+    var today = new Date().toISOString().slice(0, 10);
+    state.forEach(function (inv) {
+      if (realStatus(inv) === 'paid') return;
+      var days = Math.round((new Date(today) - new Date(inv.due)) / 86400000);
+      var b = buckets.filter(function (x) { return days >= x.from && days <= x.to; })[0] || buckets[3];
+      b.v += totals(inv).total;
+    });
+    var max = Math.max.apply(null, buckets.map(function (b) { return b.v; })) || 1;
+    document.getElementById('agingBadge').textContent = money(buckets.reduce(function (s, b) { return s + b.v; }, 0)) + ' مستحق';
+    document.getElementById('aging').innerHTML = buckets.map(function (b) {
+      return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px">' +
+        '<span style="color:var(--body)">' + b.n + '</span><b style="color:var(--ink)">' + money(b.v) + '</b></div>' +
+        '<div style="height:8px;border-radius:5px;background:#f1eefb;overflow:hidden"><i style="display:block;height:100%;border-radius:5px;background:' + b.c + ';width:' + Math.round(b.v / max * 100) + '%"></i></div></div>';
+    }).join('');
+  }
+
+  function renderPayments() {
+    var paid = state.filter(function (i) { return i.status === 'paid'; })
+      .sort(function (a, b) { return (b.paidAt || b.date) < (a.paidAt || a.date) ? -1 : 1; }).slice(0, 6);
+    var el = document.getElementById('payments');
+    if (!paid.length) { el.innerHTML = '<div class="empty">مفيش تحصيلات لسه.</div>'; return; }
+    el.innerHTML = paid.map(function (i) {
+      return '<div style="display:flex;gap:10px;align-items:center;padding:11px 16px;border-bottom:1px solid rgba(35,24,100,.06)">' +
+        '<span style="width:26px;height:26px;border-radius:8px;background:rgba(47,158,110,.13);color:#1f7a54;display:grid;place-items:center;font-size:.8rem">✓</span>' +
+        '<div><div style="font-weight:700;color:var(--ink);font-size:.84rem">' + i.client + '</div>' +
+        '<div class="small muted">' + i.no + ' · ' + dstr(i.paidAt || i.date) + '</div></div>' +
+        '<b style="margin-inline-start:auto;font-size:.84rem;color:#1f7a54">' + money(totals(i).total) + '</b></div>';
+    }).join('');
   }
 
   document.getElementById('tbody').addEventListener('click', function (e) {
@@ -222,7 +271,7 @@
   });
 
   function markPaid(no) {
-    state = state.map(function (i) { if (i.no === no) i.status = 'paid'; return i; });
+    state = state.map(function (i) { if (i.no === no) { i.status = 'paid'; i.paidAt = new Date().toISOString().slice(0, 10); } return i; });
     save(); render(); PH.toast('تم تحصيل ' + no, 'ok');
   }
 

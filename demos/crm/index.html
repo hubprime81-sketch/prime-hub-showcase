@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام متابعة عملاء CRM — شركة النور</title>
+<meta name="description" content="CRM: مراحل بيع، فرص، متابعات، ومعدل تحويل — ديمو من برايم هب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b2e'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%238ce0b4'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root{
+    --ink:#0f3b2e; --ink2:#175744; --body:#446056; --muted:#7b948a;
+    --line:rgba(15,59,46,.12); --soft:#f4faf7;
+    --green:#2f9e6e; --amber:#d99427; --red:#c9483a; --blue:#3b6fd4;
+  }
+  body{background:#f4faf7}
+  .head{position:sticky;top:44px;z-index:50;background:rgba(244,250,247,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .head .container{display:flex;align-items:center;gap:14px;height:70px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--ink)}
+  .logo .m{width:40px;height:40px;border-radius:12px;background:var(--ink);color:#8ce0b4;display:grid;place-items:center;font-family:Georgia,serif;font-size:1.25rem;font-weight:700}
+  .logo small{display:block;font-size:.68rem;color:var(--muted);font-weight:600;line-height:1}
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 50px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi b{display:block;font-size:1.3rem;color:var(--ink);font-weight:800;line-height:1.3}
+  .kpi span{font-size:.76rem;color:var(--muted)}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:1100px){.board{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.board{grid-template-columns:1fr}}
+  .col{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;min-height:180px}
+  .col h3{font-size:.82rem;margin:0 0 8px;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .col h3 .c{background:var(--soft);color:var(--body);font-size:.7rem;padding:1px 7px;border-radius:999px;font-weight:800}
+  .col h3 .v{margin-inline-start:auto;font-size:.7rem;color:var(--muted);font-weight:700}
+  .lead{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px;transition:.15s}
+  .lead:hover{border-color:var(--green)}
+  .lead .co{font-weight:800;color:var(--ink);font-size:.86rem}
+  .lead .ct{font-size:.74rem;color:var(--muted)}
+  .lead .val{font-size:.8rem;font-weight:800;color:var(--green);margin-top:4px}
+  .lead .fu{font-size:.7rem;margin-top:3px;color:var(--body)}
+  .lead .fu.late{color:var(--red);font-weight:700}
+  .lead .acts{display:flex;gap:4px;margin-top:8px}
+  .lead .acts button{flex:1;padding:5px;border-radius:7px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:.7rem;font-weight:700;cursor:pointer;color:var(--body)}
+  .lead .acts button:hover{border-color:var(--green);color:var(--ink)}
+  .lead .acts button.next{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn-green{background:linear-gradient(180deg,#39b57f,var(--green));color:#fff}
+  .modal{position:fixed;inset:0;background:rgba(10,30,24,.55);z-index:90;display:none;place-items:center;padding:16px}
+  .modal.show{display:grid}
+  .box{background:#fff;border-radius:16px;width:100%;max-width:440px;padding:20px;animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .fld{margin-bottom:10px}
+  .fld label{display:block;font-size:.78rem;font-weight:700;color:var(--body);margin-bottom:4px}
+  .fld input,.fld select,.fld textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-family:inherit;font-size:.86rem;outline:none;background:var(--soft)}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--green);background:#fff}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .log-list{max-height:150px;overflow:auto;font-size:.78rem;color:var(--body);margin-top:6px}
+  .log-list div{padding:5px 0;border-bottom:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script>PH.demoBar({title:'CRM — شركة النور', back:'../../'});</script>
+
+<header class="head">
+  <div class="container">
+    <a class="logo" href="./"><span class="m">C</span><span>شركة النور — متابعة العملاء<small>فرص البيع والمتابعات</small></span></a>
+    <span style="flex:1"></span>
+    <button class="btn btn-green" id="newLead">+ عميل جديد</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><b id="kOpen">0</b><span>فرص مفتوحة</span></div>
+    <div class="kpi"><b id="kValue">0 ج.م</b><span>قيمة الفرص المفتوحة</span></div>
+    <div class="kpi"><b id="kToday">0</b><span>متابعات مستحقة النهاردة</span></div>
+    <div class="kpi"><b id="kRate">0%</b><span>معدل التحويل</span></div>
+  </div>
+  <div class="board" id="board"></div>
+</div>
+
+<div class="modal" id="mNew">
+  <div class="box">
+    <h3 style="margin-top:0">عميل / فرصة جديدة</h3>
+    <div class="fld"><label>الشركة</label><input id="nCo" placeholder="اسم الشركة"></div>
+    <div class="row2">
+      <div class="fld"><label>مسؤول التواصل</label><input id="nCt" placeholder="الاسم"></div>
+      <div class="fld"><label>الموبايل</label><input id="nPh" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    </div>
+    <div class="row2">
+      <div class="fld"><label>قيمة الفرصة (ج.م)</label><input id="nVal" type="number" placeholder="50000"></div>
+      <div class="fld"><label>المصدر</label>
+        <select id="nSrc"><option>واتساب</option><option>معرض</option><option>إحالة عميل</option><option>فيسبوك</option><option>اتصال مباشر</option></select>
+      </div>
+    </div>
+    <div class="fld"><label>متابعة بعد (أيام)</label><input id="nDays" type="number" value="2"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn btn-outline" style="flex:1" id="cancelNew">إلغاء</button>
+      <button class="btn btn-green" style="flex:1.3" id="saveLead">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mLog">
+  <div class="box">
+    <h3 style="margin-top:0" id="logTitle">سجل المتابعة</h3>
+    <div class="log-list" id="logList"></div>
+    <div class="fld" style="margin-top:12px"><label>إضافة ملاحظة</label><textarea id="logNote" rows="2" placeholder="مثال: طلب عرض سعر للكمية الجديدة"></textarea></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline" style="flex:1" id="closeLog">إغلاق</button>
+      <button class="btn btn-green" style="flex:1.2" id="saveLog">حفظ الملاحظة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'ph_crm_v1';
+  var STAGES = [
+    { id: 'lead', n: 'عميل محتمل' },
+    { id: 'contact', n: 'تم التواصل' },
+    { id: 'quote', n: 'عرض سعر' },
+    { id: 'nego', n: 'تفاوض' },
+    { id: 'won', n: 'تم البيع' }
+  ];
+  function d(n) { var x = new Date(); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+
+  var state = JSON.parse(localStorage.getItem(KEY) || 'null') || [
+    { id: 1, co: 'مصنع الوفاء', ct: 'م. سامي', ph: '01001112223', val: 180000, stage: 'nego', src: 'إحالة عميل', fu: d(0), log: [{ t: Date.now() - 864e5 * 2, n: 'عرض سعر ١٨٠ ألف — مستني رد' }] },
+    { id: 2, co: 'دلتا للأغذية', ct: 'أ. هدى', ph: '01002223334', val: 95000, stage: 'quote', src: 'واتساب', fu: d(1), log: [{ t: Date.now() - 864e5, n: 'طلبت عينة قبل القرار' }] },
+    { id: 3, co: 'النيل للعصائر', ct: 'م. كريم', ph: '01003334445', val: 240000, stage: 'contact', src: 'معرض', fu: d(-1), log: [{ t: Date.now() - 864e5 * 4, n: 'اتصال أول — مهتم بالعبوات' }] },
+    { id: 4, co: 'الشروق للعناية', ct: 'أ. نهى', ph: '01004445556', val: 60000, stage: 'lead', src: 'فيسبوك', fu: d(0), log: [] },
+    { id: 5, co: 'حورس للأدوية', ct: 'د. أشرف', ph: '01005556667', val: 320000, stage: 'won', src: 'اتصال مباشر', fu: d(14), log: [{ t: Date.now() - 864e5 * 6, n: 'اتعاقد — توريد شهري' }] },
+    { id: 6, co: 'مصنع الأمل', ct: 'م. رامي', ph: '01006667778', val: 75000, stage: 'quote', src: 'واتساب', fu: d(-2), log: [{ t: Date.now() - 864e5 * 5, n: 'بعت العرض — مفيش رد' }] },
+    { id: 7, co: 'الوادي للتعبئة', ct: 'أ. منى', ph: '01007778889', val: 130000, stage: 'contact', src: 'إحالة عميل', fu: d(3), log: [] },
+    { id: 8, co: 'الصفا للبلاستيك', ct: 'م. طارق', ph: '01008889990', val: 210000, stage: 'lead', src: 'معرض', fu: d(2), log: [] }
+  ];
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+  function money(n) { return (Math.round(n)).toLocaleString('en-US') + ' ج.م'; }
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  function render() {
+    var board = document.getElementById('board');
+    board.innerHTML = STAGES.map(function (st) {
+      var leads = state.filter(function (l) { return l.stage === st.id; });
+      var sum = leads.reduce(function (s, l) { return s + l.val; }, 0);
+      return '<div class="col"><h3>' + st.n + ' <span class="c">' + leads.length + '</span><span class="v">' + money(sum) + '</span></h3>' +
+        (leads.length ? leads.map(function (l) {
+          var late = l.fu && l.fu < today() && l.stage !== 'won';
+          return '<div class="lead"><div class="co">' + l.co + '</div>' +
+            '<div class="ct">' + l.ct + ' · ' + l.src + '</div>' +
+            '<div class="val">' + money(l.val) + '</div>' +
+            '<div class="fu' + (late ? ' late' : '') + '">متابعة: ' + (l.fu ? new Date(l.fu).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) : '—') + (late ? ' (متأخرة)' : '') + '</div>' +
+            '<div class="acts">' +
+            '<button data-log="' + l.id + '">سجل</button>' +
+            (st.id !== 'won' ? '<button class="next" data-next="' + l.id + '">المرحلة اللي بعدها ←</button>' : '<button data-reopen="' + l.id + '">إرجاع</button>') +
+            '</div></div>';
+        }).join('') : '<div style="color:#9bb0a8;font-size:.78rem;text-align:center;padding:14px 0">فاضي</div>') + '</div>';
+    }).join('');
+
+    var open = state.filter(function (l) { return l.stage !== 'won'; });
+    document.getElementById('kOpen').textContent = open.length;
+    document.getElementById('kValue').textContent = money(open.reduce(function (s, l) { return s + l.val; }, 0));
+    document.getElementById('kToday').textContent = state.filter(function (l) { return l.fu && l.fu <= today() && l.stage !== 'won'; }).length;
+    var won = state.filter(function (l) { return l.stage === 'won'; }).length;
+    document.getElementById('kRate').textContent = Math.round(won / state.length * 100) + '%';
+  }
+
+  document.getElementById('board').addEventListener('click', function (e) {
+    var nx = e.target.closest('[data-next]'), lg = e.target.closest('[data-log]'), ro = e.target.closest('[data-reopen]');
+    if (nx) {
+      var l = state.filter(function (x) { return x.id == nx.dataset.next; })[0];
+      var i = STAGES.findIndex(function (s) { return s.id === l.stage; });
+      l.stage = STAGES[Math.min(i + 1, STAGES.length - 1)].id;
+      l.log.unshift({ t: Date.now(), n: 'اتنقل لمرحلة: ' + STAGES[Math.min(i + 1, STAGES.length - 1)].n });
+      save(); render(); PH.toast('اتنقل لـ ' + STAGES[Math.min(i + 1, STAGES.length - 1)].n, 'ok');
+    }
+    if (ro) {
+      var l2 = state.filter(function (x) { return x.id == ro.dataset.reopen; })[0];
+      l2.stage = 'nego'; save(); render(); PH.toast('رجع لمرحلة التفاوض', 'ok');
+    }
+    if (lg) openLog(lg.dataset.log);
+  });
+
+  var curLog = null, mLog = document.getElementById('mLog');
+  function openLog(id) {
+    curLog = id;
+    var l = state.filter(function (x) { return x.id == id; })[0];
+    document.getElementById('logTitle').textContent = l.co + ' — ' + l.ct;
+    document.getElementById('logList').innerHTML = l.log.length ? l.log.map(function (x) {
+      return '<div>' + x.n + ' <span class="muted" style="font-size:.72rem">· ' + new Date(x.t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + '</span></div>';
+    }).join('') : '<div class="muted">مفيش ملاحظات لسه.</div>';
+    document.getElementById('logNote').value = '';
+    mLog.classList.add('show');
+  }
+  document.getElementById('closeLog').onclick = function () { mLog.classList.remove('show'); };
+  mLog.addEventListener('click', function (e) { if (e.target === mLog) mLog.classList.remove('show'); });
+  document.getElementById('saveLog').onclick = function () {
+    var v = document.getElementById('logNote').value.trim();
+    if (!v) { PH.toast('اكتب الملاحظة الأول', 'bad'); return; }
+    var l = state.filter(function (x) { return x.id == curLog; })[0];
+    l.log.unshift({ t: Date.now(), n: v });
+    save(); openLog(curLog); render(); PH.toast('اتسجلت الملاحظة', 'ok');
+  };
+
+  var mNew = document.getElementById('mNew');
+  document.getElementById('newLead').onclick = function () {
+    ['nCo', 'nCt', 'nPh', 'nVal'].forEach(function (i) { document.getElementById(i).value = ''; });
+    document.getElementById('nDays').value = '2';
+    mNew.classList.add('show');
+  };
+  document.getElementById('cancelNew').onclick = function () { mNew.classList.remove('show'); };
+  mNew.addEventListener('click', function (e) { if (e.target === mNew) mNew.classList.remove('show'); });
+  document.getElementById('saveLead').onclick = function () {
+    var co = document.getElementById('nCo').value.trim();
+    var val = parseFloat(document.getElementById('nVal').value || '0');
+    if (co.length < 2) { PH.toast('اكتب اسم الشركة', 'bad'); return; }
+    if (!(val > 0)) { PH.toast('اكتب قيمة الفرصة', 'bad'); return; }
+    var days = parseInt(document.getElementById('nDays').value || '2', 10);
+    state.push({
+      id: Date.now(), co: co, ct: document.getElementById('nCt').value.trim() || '—',
+      ph: document.getElementById('nPh').value.trim(), val: val, stage: 'lead',
+      src: document.getElementById('nSrc').value, fu: d(days), log: [{ t: Date.now(), n: 'اتضاف كعميل محتمل' }]
+    });
+    save(); render(); mNew.classList.remove('show'); PH.toast('اتضاف ' + co, 'ok');
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
