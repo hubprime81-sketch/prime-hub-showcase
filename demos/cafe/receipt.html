@@ -48,6 +48,7 @@
 <script>
 (function () {
   PH.demoBar({title:'نظام كافيه — فاتورة', back:'./'});
+  CAFE.seedIfEmpty();
   var id = new URLSearchParams(location.search).get('o');
   var o = id ? CAFE.byId(id) : null;
 
