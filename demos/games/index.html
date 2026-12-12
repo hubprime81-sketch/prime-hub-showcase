@@ -22,7 +22,13 @@
   .tabs button{border:none;background:none;padding:9px 14px;border-radius:9px;font-family:inherit;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer}
   .tabs button.on{background:var(--ink);color:#fff}
   .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 44px -34px rgba(19,26,58,.5)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 44px -34px rgba(19,26,58,.5);min-height:600px;display:flex;flex-direction:column}
+  .card .grow{flex:1}
+  .wheel-note{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:.84rem;color:var(--body);line-height:1.9}
+  .wheel-note b{color:var(--ink)}
+  .coupon-count{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:.82rem;color:var(--body)}
+  .coupon-count b{color:var(--ink);font-size:1rem}
+  .inline-msg{margin-top:10px;text-align:center;font-size:.85rem;font-weight:700;color:var(--pink);min-height:22px}
   .hidden{display:none!important}
   h2{font-size:1.25rem;margin:0 0 4px}
   .sub{color:var(--muted);font-size:.85rem;margin-bottom:18px}
@@ -45,7 +51,7 @@
   .tile.done{background:rgba(6,214,160,.15);border:1.5px solid var(--teal);color:var(--ink)}
   .tile:active{transform:scale(.96)}
   /* wheel */
-  .wheel-wrap{position:relative;width:280px;height:280px;margin:10px auto 18px}
+  .wheel-wrap{position:relative;width:min(340px,86vw);height:min(340px,86vw);margin:6px auto 14px}
   .wheel{width:100%;height:100%;border-radius:50%;transition:transform 3.4s cubic-bezier(.15,.85,.2,1);box-shadow:0 20px 40px -22px rgba(19,26,58,.6)}
   .pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--pink);z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
   .hub{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:grid;place-items:center;font-weight:800;color:var(--ink);font-size:.8rem;z-index:2}
@@ -99,6 +105,7 @@
   <section class="card hidden" id="gWheel">
     <h2>عجلة جوائز تسويقية</h2>
     <div class="sub">العميل يدوّر العجلة ويطلعله كود خصم — بيزود التفاعل على البوستات وبيسجّل الكوبونات اللي اتوزعت.</div>
+    <div class="grow">
     <div class="wheel-wrap">
       <div class="pin"></div>
       <svg class="wheel" id="wheel" viewBox="0 0 200 200">
@@ -107,13 +114,19 @@
       </svg>
       <div class="hub">دوّر!</div>
     </div>
-    <div class="center"><button class="btn btn-pop" id="spin">دوّر العجلة</button></div>
+    <div class="center"><button class="btn btn-pop" id="spin" style="max-width:280px;margin:0 auto">دوّر العجلة</button></div>
+    <div class="inline-msg" id="wheelMsg"></div>
     <div id="winBox" class="hidden">
       <div class="coupon">
         <div class="small" style="color:#7a5300;font-weight:700">مبروك! خصم <span id="winPct">١٠</span>٪ على أول طلب</div>
         <div class="code" id="winCode">SMART10</div>
         <div class="small muted" style="margin-top:4px">استخدم الكود خلال ٧ أيام</div>
       </div>
+    </div>
+    </div>
+    <div class="wheel-note">
+      <b>الجوايز بتتظبط من لوحة تحكم</b> — كل عميل ياخد كود مختلف، والكوبون بيتسجل باسمه ومين استخدمه.
+      <div class="coupon-count"><span>كوبونات اتوزعت النهاردة:</span><b id="couponCount">٠</b></div>
     </div>
   </section>
 </div>
@@ -245,10 +258,13 @@
     g.innerHTML = html;
   }
   var rotation = 0, spinning = false;
+  var coupons = parseInt(localStorage.getItem('ph_wheel_coupons') || '0', 10);
+  document.getElementById('couponCount').textContent = coupons.toLocaleString('ar-EG');
   document.getElementById('spin').onclick = function () {
     if (spinning) return;
     spinning = true;
     document.getElementById('winBox').classList.add('hidden');
+    document.getElementById('wheelMsg').textContent = '';
     var idx = Math.floor(Math.random() * PRIZES.length);
     var n = PRIZES.length, step = 360 / n;
     // target the pointer (top, i.e. 0deg) to the middle of the chosen slice
@@ -259,11 +275,14 @@
     setTimeout(function () {
       spinning = false;
       var p = PRIZES[idx];
-      if (p.pct === 0) { PH.toast('معلش، جرّب تاني!', 'bad'); return; }
+      if (p.pct === 0) { document.getElementById('wheelMsg').textContent = 'معلش، جرّب تاني — النصيب المرة الجاية'; return; }
       document.getElementById('winPct').textContent = p.pct.toLocaleString('ar-EG');
       document.getElementById('winCode').textContent = 'SMART' + p.pct;
       document.getElementById('winBox').classList.remove('hidden');
-      PH.toast('كسبت خصم ' + p.pct.toLocaleString('ar-EG') + '٪', 'ok');
+      document.getElementById('wheelMsg').textContent = '';
+      coupons++;
+      localStorage.setItem('ph_wheel_coupons', coupons);
+      document.getElementById('couponCount').textContent = coupons.toLocaleString('ar-EG');
     }, 3500);
   };
 
