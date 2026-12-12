@@ -18,7 +18,8 @@
   .app{width:100%;max-width:430px;background:var(--cream);min-height:100vh;display:flex;flex-direction:column;position:relative;box-shadow:0 0 60px rgba(10,31,60,.12)}
   .promo{display:none}
   @media(min-width:900px){
-    body{background:radial-gradient(900px 500px at 15% 0%,rgba(201,162,39,.14),transparent 60%),linear-gradient(160deg,#08182e,#0A1F3C 60%,#123258);align-items:center;gap:56px;padding:0 40px}
+    body{background:radial-gradient(900px 500px at 15% 0%,rgba(201,162,39,.14),transparent 60%),linear-gradient(160deg,#08182e,#0A1F3C 60%,#123258);align-items:center;gap:56px;padding:44px 40px 24px}
+    .demo-bar{position:fixed;top:0;left:0;right:0;z-index:120}
     .promo{display:block;max-width:420px;color:#c9d4e2;font-family:"Cairo",sans-serif}
     .p-brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
     .p-brand b{color:#fff;font-size:1rem;display:block}
@@ -30,7 +31,8 @@
     .p-list b{display:block;color:#fff;font-size:.9rem}
     .p-list span{font-size:.78rem;color:#9fb0c6;line-height:1.7}
     .p-note{font-size:.78rem;color:#8fa0b5;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;line-height:1.9}
-    .app{border-radius:26px;min-height:auto;margin:0;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+    .app{border-radius:26px;height:min(780px,86vh);min-height:0;margin:0;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7)}
+    .app .view{overflow:auto;padding-bottom:16px}
     .nav{position:sticky;bottom:0;left:auto;transform:none;max-width:none;width:100%}
   }
   .top{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:18px 16px 22px;border-radius:0 0 22px 22px;position:sticky;top:0;z-index:5}
@@ -86,10 +88,10 @@
   <div class="p-brand"><span class="logo">P</span><div><b>برايم هب — التطبيق</b><div class="p-sub">نسخة ديمو · PWA</div></div></div>
   <h2>تطبيق واحد لمتابعة كل خدماتك</h2>
   <ul class="p-list">
-    <li><span>▢</span><div><b>بيتثبت على الشاشة</b><span>زي أي تطبيق — من غير متجر ولا تحميل ملف</span></div></li>
-    <li><span>⌁</span><div><b>بيشتغل بدون نت</b><span>البيانات بتتخزن على الجهاز وتتزامن لما النت يرجع</span></div></li>
-    <li><span>✓</span><div><b>متابعة الطلبات</b><span>كل طلب وحالته والمبلغ في مكان واحد</span></div></li>
-    <li><span>☎</span><div><b>تواصل مباشر</b><span>واتساب بضغطة من جوه التطبيق</span></div></li>
+    <li><span>١</span><div><b>بيتثبت على الشاشة</b><span>زي أي تطبيق — من غير متجر ولا تحميل ملف</span></div></li>
+    <li><span>٢</span><div><b>بيشتغل بدون نت</b><span>البيانات بتتخزن على الجهاز وتتزامن لما النت يرجع</span></div></li>
+    <li><span>٣</span><div><b>متابعة الطلبات</b><span>كل طلب وحالته والمبلغ في مكان واحد</span></div></li>
+    <li><span>٤</span><div><b>تواصل مباشر</b><span>واتساب بضغطة من جوه التطبيق</span></div></li>
   </ul>
   <div class="p-note">جرّب التابات على الموبايل — كل تاب شاشة كاملة. الأيقونة والمانيفست جاهزين، وملف APK بيتبني من نفس اللينك.</div>
 </aside>
@@ -105,7 +107,7 @@
   <!-- HOME -->
   <main class="view" id="vHome">
     <div class="hero-mini">
-      <b>أهلاً يا عبدالله 👋</b>
+      <b>أهلاً يا عبدالله</b>
       <span>متابعة خدماتك وطلباتك في مكان واحد — التطبيق شغّال حتى لو النت قطع.</span>
     </div>
     <div class="kpi">
