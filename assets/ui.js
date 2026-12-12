@@ -62,18 +62,21 @@
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'toast-wrap';
+      wrap.style.cssText = 'position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none';
       document.body.appendChild(wrap);
     }
     var t = document.createElement('div');
     t.className = 'toast' + (kind ? ' ' + kind : '');
-    t.textContent = msg;
+    t.style.cssText = 'background:' + (kind === 'bad' ? '#a52a2a' : (kind === 'ok' ? '#127a3d' : '#0A1F3C')) +
+      ';color:#fff;padding:8px 15px;border-radius:999px;font-size:.8rem;font-weight:700;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);display:flex;gap:7px;align-items:center;font-family:Cairo,sans-serif';
+    t.textContent = (kind === 'ok' ? '✓ ' : (kind === 'bad' ? '! ' : '')) + msg;
     wrap.appendChild(t);
     setTimeout(function () {
       t.style.transition = 'opacity .3s, transform .3s';
       t.style.opacity = '0';
       t.style.transform = 'translateY(8px)';
       setTimeout(function () { t.remove(); }, 320);
-    }, 2600);
+    }, 2000);
   }
 
   function money(n, cur) {

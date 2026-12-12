@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوت واتساب — برايم هب</title>
+<meta name="description" content="ديمو شات بوت واتساب: يرد على العملاء، يجاوب على الأسعار، ويحوّل لموظف — ديمو من برايم هب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2e'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%2325d366'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root{--wa:#075e54;--wa2:#128c7e;--bub:#dcf8c6;--bg:#e9e2d9;--ink:#0f1b16;--muted:#6b7a74;--line:rgba(15,27,22,.12)}
+  body{background:#f4f6f5}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 50px;display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start}
+  @media(max-width:860px){.wrap{grid-template-columns:1fr}}
+  .phone{background:#0b141a;border-radius:30px;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5);max-width:390px;margin:0 auto;width:100%}
+  .screen{background:var(--bg);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;height:620px}
+  .wa-head{background:var(--wa);color:#fff;padding:11px 14px;display:flex;align-items:center;gap:10px}
+  .wa-head .av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:.9rem}
+  .wa-head b{font-size:.92rem;display:block;line-height:1.2}
+  .wa-head span{font-size:.72rem;color:#cfe9e2}
+  .chat{flex:1;overflow:auto;padding:12px;background-image:radial-gradient(rgba(0,0,0,.045) 1px,transparent 1px);background-size:14px 14px}
+  .msg{max-width:82%;padding:8px 11px;border-radius:12px;font-size:.84rem;margin-bottom:8px;line-height:1.6;position:relative;animation:pop .18s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .msg.bot{background:#fff;border-top-inline-start-radius:3px;color:#1c2b26;border-start-start-radius:3px}
+  .msg.me{background:var(--bub);margin-inline-start:auto;color:#0f2b1f;border-start-end-radius:3px}
+  .msg .tm{font-size:.62rem;color:#8a9a94;text-align:end;margin-top:2px}
+  .typing{display:flex;gap:3px;padding:10px 12px;background:#fff;border-radius:12px;width:52px;margin-bottom:8px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9bb0a8;animation:bounce 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+  .quick{display:flex;gap:6px;padding:8px 10px;background:rgba(255,255,255,.6);flex-wrap:wrap;border-top:1px solid var(--line)}
+  .quick button{padding:6px 11px;border-radius:999px;border:1px solid var(--wa2);background:#fff;color:var(--wa2);font-family:inherit;font-size:.76rem;font-weight:700;cursor:pointer}
+  .quick button:hover{background:var(--wa2);color:#fff}
+  .inputbar{display:flex;gap:8px;padding:8px 10px;background:#f0f0f0;border-top:1px solid var(--line)}
+  .inputbar input{flex:1;padding:9px 12px;border-radius:999px;border:none;font-family:inherit;font-size:.84rem;outline:none}
+  .inputbar button{width:36px;height:36px;border-radius:50%;border:none;background:var(--wa2);color:#fff;font-size:1rem;cursor:pointer}
+  .side h2{font-size:1.1rem;margin:0 0 6px}
+  .side p{font-size:.86rem;color:#5b6b65}
+  .flow{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+  .flow b{display:block;font-size:.88rem;color:var(--ink);margin-bottom:3px}
+  .flow span{font-size:.78rem;color:var(--muted)}
+  .stat{display:flex;gap:10px;margin-top:12px}
+  .stat div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px}
+  .stat b{display:block;font-size:1.1rem;color:var(--ink)}
+  .stat span{font-size:.72rem;color:var(--muted)}
+  .lead{background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);border-radius:12px;padding:11px;margin-top:10px;font-size:.8rem;color:#0b5137}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script>PH.demoBar({title:'بوت واتساب — برايم هب', back:'../../'});</script>
+
+<div class="wrap">
+  <div class="phone">
+    <div class="screen">
+      <div class="wa-head">
+        <span class="av">PH</span>
+        <div><b>برايم هب</b><span>متصل دلوقتي</span></div>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="quick" id="quick"></div>
+      <div class="inputbar">
+        <input id="inp" placeholder="اكتب رسالتك…">
+        <button id="send">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <h2>بوت واتساب للعملاء</h2>
+    <p>بيرد في ثانية، بيجاوب على الأسعار والخدمات، بيحجز معاد، وبيحوّل لموظف لما العميل يطلب. كل محادثة بتتحوّل لعميل محتمل في الـ CRM.</p>
+
+    <div class="flow"><b>١. ترحيب وقائمة</b><span>أول رسالة بتعرض الخدمات الرئيسية في أزرار سريعة.</span></div>
+    <div class="flow"><b>٢. إجابة الأسعار</b><span>لو سأل عن سعر، البوت يرد بالنطاقات ويطلب التفاصيل.</span></div>
+    <div class="flow"><b>٣. حجز معاد</b><span>ياخد الاسم والموبايل ويأكد الميعاد.</span></div>
+    <div class="flow"><b>٤. تحويل لموظف</b><span>يسجّل العميل ويبعت تنبيه للموظف على واتساب.</span></div>
+
+    <div class="stat">
+      <div><b id="sMsg">0</b><span>رسالة في المحادثة</span></div>
+      <div><b id="sLead">0</b><span>عميل اتسجل</span></div>
+    </div>
+    <div class="lead" id="leadBox" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var chat = document.getElementById('chat');
+  var quick = document.getElementById('quick');
+  var msgs = 0, leads = 0, step = 'menu', customerName = '';
+
+  function scroll() { chat.scrollTop = chat.scrollHeight; }
+  function now() { return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
+
+  function add(text, who) {
+    var d = document.createElement('div');
+    d.className = 'msg ' + (who === 'me' ? 'me' : 'bot');
+    d.innerHTML = text + '<div class="tm">' + now() + '</div>';
+    chat.appendChild(d);
+    msgs++;
+    document.getElementById('sMsg').textContent = msgs.toLocaleString('ar-EG');
+    scroll();
+  }
+
+  function typing(cb, delay) {
+    var t = document.createElement('div');
+    t.className = 'typing';
+    t.innerHTML = '<i></i><i></i><i></i>';
+    chat.appendChild(t); scroll();
+    setTimeout(function () { t.remove(); cb(); }, delay || 700);
+  }
+
+  function options(list) {
+    quick.innerHTML = '';
+    list.forEach(function (o) {
+      var b = document.createElement('button');
+      b.textContent = o.t;
+      b.onclick = function () { send(o.t, o.k); };
+      quick.appendChild(b);
+    });
+  }
+
+  var FLOWS = {
+    menu: function () {
+      typing(function () {
+        add('أهلاً بيك في <b>برايم هب</b> 👋<br>بنخدم المصانع ورجال الأعمال في: بيع وشراء المصانع، التشطيب، التراخيص والتخليص، توفير العمالة، والمقاولات.<br><br>تحب نساعدك في إيه؟');
+        options([{ t: 'الخدمات', k: 'services' }, { t: 'الأسعار', k: 'price' }, { t: 'أحجز معاد', k: 'book' }, { t: 'موظف', k: 'human' }]);
+      }, 600);
+    },
+    services: function () {
+      typing(function () {
+        add('خدماتنا:<br>١) بيع وشراء وإيجار مصانع<br>٢) تشطيب المصنع من الألف للياء<br>٣) تراخيص وإجراءات تشغيل وتخليص جمركي<br>٤) توفير عمال وموظفين<br>٥) مقاولات وتسويق عقاري<br><br>أنهي خدمة تهمك؟');
+        options([{ t: 'التشطيب', k: 'finish' }, { t: 'التراخيص', k: 'license' }, { t: 'رجوع', k: 'menu' }]);
+      }, 600);
+    },
+    finish: function () {
+      typing(function () {
+        add('التشطيب بنعمله على مراحل: معاينة وتقدير تكلفة، مقايسة تفصيلية، تنفيذ (مدني/كهرباء/سباكة/تشطيبات)، وتسليم. المدة بتختلف حسب المساحة — من ٦ لـ ١٢ أسبوع.');
+        options([{ t: 'عايز مقايسة', k: 'quote' }, { t: 'الأسعار', k: 'price' }, { t: 'رجوع', k: 'menu' }]);
+      }, 700);
+    },
+    license: function () {
+      typing(function () {
+        add('التراخيص بنمشيها معاك خطوة بخطوة: مراجعة الأوراق، تقديم الطلب، متابعة الجهة، لحد استلام الترخيص. وعندنا تخليص جمركي للمعدات والخامات.');
+        options([{ t: 'عايز أبدأ', k: 'quote' }, { t: 'موظف', k: 'human' }, { t: 'رجوع', k: 'menu' }]);
+      }, 700);
+    },
+    price: function () {
+      typing(function () {
+        add('الأسعار بتتحدد حسب الحالة، فبناخد تفاصيل الأول:<br>• تشطيب: من ٢٥٠٠ ج.م/م² حسب مستوى التشطيب<br>• توفير عمالة: عمولة شهر واحد على أول تعيين<br>• تراخيص: تبدأ من ١٥ ألف حسب النشاط<br><br>تحب أبعتلك عرض سعر مبدئي؟');
+        options([{ t: 'ابعت عرض', k: 'quote' }, { t: 'موظف', k: 'human' }, { t: 'رجوع', k: 'menu' }]);
+      }, 700);
+    },
+    quote: function () {
+      step = 'ask_name';
+      typing(function () {
+        add('تمام 👌 اكتبلي اسمك ورقمك، وفريق المبيعات يبعتلك عرض مبدئي في ٢٤ ساعة.');
+        options([{ t: 'موظف يكلمني', k: 'human' }]);
+      }, 600);
+    },
+    book: function () {
+      step = 'ask_name';
+      typing(function () {
+        add('أكيد 🙌 اكتب اسمك ورقم موبايلك، وأقرب ميعاد متاح هنأكده معاك.');
+        options([{ t: 'موظف يكلمني', k: 'human' }]);
+      }, 600);
+    },
+    human: function () {
+      step = 'ask_name';
+      typing(function () {
+        add('تمام، هحوّلك لموظف. اكتب اسمك الأول عشان يعرف يكلم مين.');
+      }, 600);
+    }
+  };
+
+  function send(text, key) {
+    add(text, 'me');
+    if (key && FLOWS[key]) { FLOWS[key](); return; }
+    var t = text.trim();
+    if (step === 'ask_name') {
+      customerName = t;
+      step = 'ask_phone';
+      typing(function () { add('شكراً يا ' + t + ' 👌 اكتب رقم موبايلك (٠١...) وأنا أسجلك فورًا.'); }, 600);
+      return;
+    }
+    if (step === 'ask_phone') {
+      if (!/^01[0-9]{9}$/.test(t.replace(/\s/g, ''))) {
+        typing(function () { add('الرقم مش مظبوط — لازم يبدأ بـ ٠١ ويكون ١١ رقم. جرّب تاني.'); }, 500);
+        return;
+      }
+      step = 'menu';
+      leads++;
+      document.getElementById('sLead').textContent = leads.toLocaleString('ar-EG');
+      var box = document.getElementById('leadBox');
+      box.style.display = 'block';
+      box.innerHTML = '✓ عميل اتسجل: <b>' + customerName + '</b> — ' + t + '<br>اتحوّل للـ CRM كعميل محتمل، واتعمل تنبيه للموظف.';
+      typing(function () {
+        add('تم يا ' + customerName + ' ✅<br>سجلتك ورقمك ' + t + '، وموظف من الفريق هيكلمك خلال ١٠ دقايق.');
+        options([{ t: 'الخدمات', k: 'services' }, { t: 'الأسعار', k: 'price' }, { t: 'شكرًا', k: 'menu' }]);
+      }, 800);
+      return;
+    }
+    /* free text */
+    if (/سعر|كام|تكلفة|فلوس/.test(t)) { FLOWS.price(); return; }
+    if (/مصنع|تشطيب|ترخيص/.test(t)) { FLOWS.services(); return; }
+    if (/موظف|حد يكلمني|اتكلم/.test(t)) { FLOWS.human(); return; }
+    typing(function () {
+      add('معلش مفهمتش قصدك 🙏 تقدر تختار من اللي تحت، أو تكتب «موظف» وأحد من الفريق يكلمك.');
+      options([{ t: 'الخدمات', k: 'services' }, { t: 'الأسعار', k: 'price' }, { t: 'موظف', k: 'human' }]);
+    }, 600);
+  }
+
+  document.getElementById('send').onclick = function () {
+    var v = document.getElementById('inp').value.trim();
+    if (!v) return;
+    document.getElementById('inp').value = '';
+    send(v);
+  };
+  document.getElementById('inp').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('send').click();
+  });
+
+  setTimeout(function () { FLOWS.menu(); }, 400);
+})();
+</script>
+</body>
+</html>

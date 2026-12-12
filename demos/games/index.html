@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ألعاب ويب — تعليمية وترفيهية وتسويقية</title>
+<meta name="description" content="٣ ألعاب ويب: لعبة تعليمية، لعبة ذاكرة، وعجلة جوائز تسويقية — ديمو من برايم هب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23131a3a'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23ffd166'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root{--ink:#131a3a;--body:#4b5270;--muted:#7f86a3;--line:rgba(19,26,58,.12);--soft:#f6f7fd;--pop:#ffd166;--pink:#ef476f;--teal:#06d6a0;--blue:#118ab2}
+  body{background:#f6f7fd}
+  .head{position:sticky;top:44px;z-index:50;background:rgba(246,247,253,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .head .container{display:flex;align-items:center;gap:14px;height:70px}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--ink)}
+  .logo .m{width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--pop);display:grid;place-items:center;font-family:Georgia,serif;font-size:1.25rem;font-weight:700}
+  .logo small{display:block;font-size:.68rem;color:var(--muted);font-weight:600;line-height:1}
+  .tabs{margin-inline-start:auto;display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px;flex-wrap:wrap}
+  .tabs button{border:none;background:none;padding:9px 14px;border-radius:9px;font-family:inherit;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 44px -34px rgba(19,26,58,.5)}
+  .hidden{display:none!important}
+  h2{font-size:1.25rem;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:.85rem;margin-bottom:18px}
+  .btn-pop{background:linear-gradient(180deg,#ffe08a,var(--pop));color:#3a2a00;box-shadow:0 10px 22px -14px rgba(255,209,102,.9)}
+  /* quiz */
+  .qbar{height:8px;border-radius:5px;background:#eef0f8;overflow:hidden;margin-bottom:16px}
+  .qbar i{display:block;height:100%;background:var(--teal);border-radius:5px;transition:width .3s}
+  .qtext{font-weight:800;color:var(--ink);font-size:1.05rem;margin-bottom:14px}
+  .answers{display:grid;gap:9px}
+  .ans{padding:13px 15px;border-radius:12px;border:1.5px solid var(--line);background:#fff;text-align:start;font-family:inherit;font-size:.9rem;font-weight:700;color:var(--ink);cursor:pointer;transition:.14s}
+  .ans:hover{border-color:var(--blue);transform:translateX(-3px)}
+  .ans.right{background:rgba(6,214,160,.13);border-color:var(--teal)}
+  .ans.wrong{background:rgba(239,71,111,.1);border-color:var(--pink)}
+  .score{display:flex;gap:16px;font-size:.84rem;color:var(--muted);margin-bottom:14px}
+  .score b{color:var(--ink)}
+  /* memory */
+  .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:420px;margin:0 auto}
+  .tile{aspect-ratio:1;border-radius:14px;border:none;cursor:pointer;font-size:1.6rem;display:grid;place-items:center;background:linear-gradient(160deg,#2b3568,#131a3a);color:#fff;transition:transform .18s,background .2s;position:relative}
+  .tile.open{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .tile.done{background:rgba(6,214,160,.15);border:1.5px solid var(--teal);color:var(--ink)}
+  .tile:active{transform:scale(.96)}
+  /* wheel */
+  .wheel-wrap{position:relative;width:280px;height:280px;margin:10px auto 18px}
+  .wheel{width:100%;height:100%;border-radius:50%;transition:transform 3.4s cubic-bezier(.15,.85,.2,1);box-shadow:0 20px 40px -22px rgba(19,26,58,.6)}
+  .pin{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--pink);z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+  .hub{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:grid;place-items:center;font-weight:800;color:var(--ink);font-size:.8rem;z-index:2}
+  .coupon{background:linear-gradient(160deg,#fff9e6,#ffe9b3);border:2px dashed #d9a300;border-radius:14px;padding:16px;text-align:center;margin-top:8px}
+  .coupon .code{font-family:monospace;font-size:1.2rem;font-weight:800;letter-spacing:2px;color:#7a5300}
+  .center{text-align:center}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script>PH.demoBar({title:'ألعاب ويب — ٣ أنواع', back:'../../'});</script>
+
+<header class="head">
+  <div class="container">
+    <a class="logo" href="./"><span class="m">G</span><span>ألعاب ويب<small>تعليمية · ترفيهية · تسويقية</small></span></a>
+    <div class="tabs" id="tabs">
+      <button class="on" data-g="quiz">تعليمية</button>
+      <button data-g="mem">ذاكرة</button>
+      <button data-g="wheel">عجلة جوائز</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- QUIZ -->
+  <section class="card" id="gQuiz">
+    <h2>لعبة تعليمية — «هل تعرف؟»</h2>
+    <div class="sub">٥ أسئلة سريعة، وكل إجابة صح بتزيد النتيجة. مناسبة لصفحات تعليمية أو حملة توعية.</div>
+    <div class="score"><span>سؤال <b id="qNum">١</b> من <b>٥</b></span><span>النتيجة: <b id="qScore">٠</b></span></div>
+    <div class="qbar"><i id="qProg" style="width:20%"></i></div>
+    <div class="qtext" id="qText">—</div>
+    <div class="answers" id="qAns"></div>
+    <div id="qEnd" class="hidden center" style="padding:18px 0">
+      <div style="font-size:2rem" id="qEmoji">🎉</div>
+      <h3 style="margin:6px 0" id="qResult">خلصت!</h3>
+      <p class="sub" id="qMsg"></p>
+      <button class="btn btn-pop" id="qAgain">العب تاني</button>
+    </div>
+  </section>
+
+  <!-- MEMORY -->
+  <section class="card hidden" id="gMem">
+    <h2>لعبة ذاكرة</h2>
+    <div class="sub">اقلّب الكروت ووصل كل شكل بشكله. عدد المحاولات بيقل كل ما تلعب أسرع.</div>
+    <div class="score" style="justify-content:center"><span>محاولات: <b id="mMoves">٠</b></span><span>أزواج: <b id="mPairs">٠</b> / ٦</span></div>
+    <div class="mem" id="memGrid"></div>
+    <div class="center" style="margin-top:16px"><button class="btn btn-pop" id="mAgain">لعبة جديدة</button></div>
+  </section>
+
+  <!-- WHEEL -->
+  <section class="card hidden" id="gWheel">
+    <h2>عجلة جوائز تسويقية</h2>
+    <div class="sub">العميل يدوّر العجلة ويطلعله كود خصم — بيزود التفاعل على البوستات وبيسجّل الكوبونات اللي اتوزعت.</div>
+    <div class="wheel-wrap">
+      <div class="pin"></div>
+      <svg class="wheel" id="wheel" viewBox="0 0 200 200">
+        <g id="wheelG"></g>
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#131a3a" stroke-width="4"/>
+      </svg>
+      <div class="hub">دوّر!</div>
+    </div>
+    <div class="center"><button class="btn btn-pop" id="spin">دوّر العجلة</button></div>
+    <div id="winBox" class="hidden">
+      <div class="coupon">
+        <div class="small" style="color:#7a5300;font-weight:700">مبروك! خصم <span id="winPct">١٠</span>٪ على أول طلب</div>
+        <div class="code" id="winCode">SMART10</div>
+        <div class="small muted" style="margin-top:4px">استخدم الكود خلال ٧ أيام</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  /* ---------- tabs ---------- */
+  var tabs = document.getElementById('tabs');
+  var views = { quiz: 'gQuiz', mem: 'gMem', wheel: 'gWheel' };
+  tabs.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(tabs.children, function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    Object.keys(views).forEach(function (k) { document.getElementById(views[k]).classList.toggle('hidden', k !== b.dataset.g); });
+  });
+
+  /* ---------- quiz ---------- */
+  var QUESTIONS = [
+    { q: 'إيه أكبر ميناء في مصر؟', a: ['ميناء الإسكندرية', 'ميناء دمياط', 'ميناء السويس', 'ميناء بورسعيد'], c: 0 },
+    { q: 'العبوة اللي بتتحط فيها المشروبات الغازية أكتر نوعها إيه؟', a: ['PET', 'HDPE', 'PVC', 'ورق مضغوط'], c: 0 },
+    { q: 'كام يوم في السنة الكبيسة؟', a: ['٣٦٤', '٣٦٥', '٣٦٦', '٣٦٧'], c: 2 },
+    { q: 'إيه اللي بيقلل تكلفة التغليف أكتر؟', a: ['زيادة السمك', 'تحسين مقاس الكرتونة', 'تغيير اللون', 'طباعة أكتر'], c: 1 },
+    { q: 'أسرع طريقة توصّل منتج لعميل في القاهرة؟', a: ['شحن بريد', 'مندوب خاص', 'انتظار طلب كبير', 'التسليم في المصنع'], c: 1 }
+  ];
+  var qi = 0, qs = 0;
+  function renderQ() {
+    if (qi >= QUESTIONS.length) return endQ();
+    var Q = QUESTIONS[qi];
+    document.getElementById('qNum').textContent = (qi + 1).toLocaleString('ar-EG');
+    document.getElementById('qScore').textContent = qs.toLocaleString('ar-EG');
+    document.getElementById('qProg').style.width = Math.round((qi / QUESTIONS.length) * 100) + '%';
+    document.getElementById('qText').textContent = Q.q;
+    var box = document.getElementById('qAns');
+    box.innerHTML = '';
+    Q.a.forEach(function (txt, i) {
+      var b = document.createElement('button');
+      b.className = 'ans'; b.textContent = txt;
+      b.onclick = function () {
+        if (box.dataset.locked) return;
+        box.dataset.locked = '1';
+        b.classList.add(i === Q.c ? 'right' : 'wrong');
+        if (i === Q.c) { qs++; PH.toast('صح!', 'ok'); }
+        else { box.children[Q.c].classList.add('right'); PH.toast('الإجابة الصح: ' + Q.a[Q.c], 'bad'); }
+        setTimeout(function () { qi++; box.dataset.locked = ''; renderQ(); }, 900);
+      };
+      box.appendChild(b);
+    });
+  }
+  function endQ() {
+    document.getElementById('qProg').style.width = '100%';
+    document.getElementById('qText').classList.add('hidden');
+    document.getElementById('qAns').classList.add('hidden');
+    document.getElementById('qEnd').classList.remove('hidden');
+    document.getElementById('qScore').textContent = qs.toLocaleString('ar-EG');
+    document.getElementById('qEmoji').textContent = qs >= 4 ? '🏆' : (qs >= 2 ? '👏' : '💪');
+    document.getElementById('qResult').textContent = 'نتيجتك ' + qs.toLocaleString('ar-EG') + ' من ٥';
+    document.getElementById('qMsg').textContent = qs >= 4 ? 'ممتاز! جاهز لمستوى أصعب.' : 'محاولة كويسة — جرّب تاني وهتلاقي فرق.';
+  }
+  document.getElementById('qAgain').onclick = function () {
+    qi = 0; qs = 0;
+    document.getElementById('qText').classList.remove('hidden');
+    document.getElementById('qAns').classList.remove('hidden');
+    document.getElementById('qEnd').classList.add('hidden');
+    renderQ();
+  };
+
+  /* ---------- memory ---------- */
+  var ICONS = ['☕', '🍫', '🎁', '📦', '🧾', '⭐'];
+  var deck = [], first = null, moves = 0, pairs = 0, lock = false;
+  function newMem() {
+    deck = ICONS.concat(ICONS).map(function (ic, i) { return { ic: ic, id: i }; })
+      .sort(function () { return Math.random() - 0.5; });
+    first = null; moves = 0; pairs = 0; lock = false;
+    document.getElementById('mMoves').textContent = '٠';
+    document.getElementById('mPairs').textContent = '٠';
+    var g = document.getElementById('memGrid');
+    g.innerHTML = '';
+    deck.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.className = 'tile'; b.dataset.i = i; b.textContent = '';
+      b.onclick = function () { flip(b, c); };
+      g.appendChild(b);
+    });
+  }
+  function flip(el, card) {
+    if (lock || el.classList.contains('open') || el.classList.contains('done')) return;
+    el.classList.add('open'); el.textContent = card.ic;
+    if (!first) { first = { el: el, card: card }; return; }
+    moves++;
+    document.getElementById('mMoves').textContent = moves.toLocaleString('ar-EG');
+    if (first.card.ic === card.ic) {
+      first.el.classList.add('done'); el.classList.add('done');
+      first = null; pairs++;
+      document.getElementById('mPairs').textContent = pairs.toLocaleString('ar-EG');
+      if (pairs === ICONS.length) { PH.toast('خلصت في ' + moves.toLocaleString('ar-EG') + ' محاولة 🎉', 'ok'); }
+      return;
+    }
+    lock = true;
+    var a = first; first = null;
+    setTimeout(function () {
+      a.el.classList.remove('open'); a.el.textContent = '';
+      el.classList.remove('open'); el.textContent = '';
+      lock = false;
+    }, 700);
+  }
+  document.getElementById('mAgain').onclick = newMem;
+
+  /* ---------- wheel ---------- */
+  var PRIZES = [
+    { t: 'خصم ١٠٪', c: '#ffd166', pct: 10 },
+    { t: 'خصم ٥٪', c: '#06d6a0', pct: 5 },
+    { t: 'هدية', c: '#118ab2', pct: 0 },
+    { t: 'خصم ٢٠٪', c: '#ef476f', pct: 20 },
+    { t: 'خصم ١٥٪', c: '#ffd166', pct: 15 },
+    { t: 'حاول تاني', c: '#8d99ae', pct: 0 }
+  ];
+  function buildWheel() {
+    var g = document.getElementById('wheelG');
+    var n = PRIZES.length, step = 360 / n, html = '';
+    PRIZES.forEach(function (p, i) {
+      var a0 = (i * step - 90) * Math.PI / 180, a1 = ((i + 1) * step - 90) * Math.PI / 180;
+      var x0 = 100 + 94 * Math.cos(a0), y0 = 100 + 94 * Math.sin(a0);
+      var x1 = 100 + 94 * Math.cos(a1), y1 = 100 + 94 * Math.sin(a1);
+      html += '<path d="M100 100 L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A94 94 0 0 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' Z" fill="' + p.c + '" stroke="#fff" stroke-width="1.5"/>';
+      var am = (i * step + step / 2 - 90) * Math.PI / 180;
+      var tx = 100 + 62 * Math.cos(am), ty = 100 + 62 * Math.sin(am);
+      html += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" font-size="9" font-weight="700" fill="#1a1a1a" text-anchor="middle" dominant-baseline="middle">' + p.t + '</text>';
+    });
+    g.innerHTML = html;
+  }
+  var rotation = 0, spinning = false;
+  document.getElementById('spin').onclick = function () {
+    if (spinning) return;
+    spinning = true;
+    document.getElementById('winBox').classList.add('hidden');
+    var idx = Math.floor(Math.random() * PRIZES.length);
+    var n = PRIZES.length, step = 360 / n;
+    // target the pointer (top, i.e. 0deg) to the middle of the chosen slice
+    var target = 360 * 6 + (360 - (idx * step + step / 2));
+    rotation += target;
+    var w = document.getElementById('wheel');
+    w.style.transform = 'rotate(' + rotation + 'deg)';
+    setTimeout(function () {
+      spinning = false;
+      var p = PRIZES[idx];
+      if (p.pct === 0) { PH.toast('معلش، جرّب تاني!', 'bad'); return; }
+      document.getElementById('winPct').textContent = p.pct.toLocaleString('ar-EG');
+      document.getElementById('winCode').textContent = 'SMART' + p.pct;
+      document.getElementById('winBox').classList.remove('hidden');
+      PH.toast('كسبت خصم ' + p.pct.toLocaleString('ar-EG') + '٪', 'ok');
+    }, 3500);
+  };
+
+  renderQ(); newMem(); buildWheel();
+})();
+</script>
+</body>
+</html>
