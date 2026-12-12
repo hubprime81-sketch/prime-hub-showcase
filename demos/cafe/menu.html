@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كافيه سمارت — المنيو</title>
+<meta name="theme-color" content="#10231c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310231c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23E2AB72'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/cafe.css">
+<style>
+  .demo-note{margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#fff7e8;border:1px solid #f0dcb4;font-size:.78rem;color:#8a6a25}
+  .demo-note a{font-weight:800;color:#8a6a25;text-decoration:underline}
+  .qty-ctl{display:inline-flex;align-items:center;gap:6px}
+</style>
+</head>
+<body class="menu-body">
+<script src="../../assets/ui.js"></script>
+<script src="../../assets/cafe-data.js"></script>
+<script>PH.demoBar({title:'نظام كافيه — منيو QR', back:'./'});</script>
+
+<div class="menu-top">
+  <div class="brandline">
+    <span class="logo">☕</span>
+    <div>
+      <h1>كافيه سمارت</h1>
+      <div class="tbl">اطلب من الموبايل — من غير ما تستنى</div>
+    </div>
+    <span class="table-chip" id="tableChip">ترابيزة ٧</span>
+  </div>
+</div>
+
+<div class="demo-note">
+  دي شاشة العميل بعد ما يعمل سكان للـ QR. افتح <a href="kitchen.html" target="_blank">شاشة المطبخ</a> أو <a href="cashier.html" target="_blank">الكاشير</a> في تاب تاني واطلب — هتشوف الأوردر بينتقل لحظيًا.
+</div>
+
+<div class="cat-tabs" id="tabs"></div>
+<div class="items" id="items"></div>
+
+<div class="cartbar" id="cartbar">
+  <span class="n" id="cartN">0</span>
+  <span class="t" id="cartT">0 ج.م</span>
+  <button class="go" id="cartGo">مراجعة الطلب</button>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <div id="sheetCart">
+    <h3>طلبك</h3>
+    <div id="cartLines"></div>
+    <textarea class="note-in" id="orderNote" rows="2" placeholder="ملاحظات للمطبخ (مثال: من غير سكر)" style="margin-top:12px"></textarea>
+    <div class="totals" id="cartTotals"></div>
+    <button class="btn btn-copper btn-block" id="confirmBtn" style="margin-top:8px">تأكيد الطلب</button>
+    <button class="btn btn-line btn-block" id="closeSheet" style="margin-top:8px">كمّل اختيار</button>
+  </div>
+
+  <div id="sheetStatus" style="display:none">
+    <div class="status-hero">
+      <div class="tick">✓</div>
+      <div class="small muted">طلبك وصل للمطبخ</div>
+      <div class="no" id="stNo">#1042</div>
+      <div class="small muted" id="stTable">ترابيزة ٧</div>
+    </div>
+    <div class="steps-v" id="stSteps"></div>
+    <div class="totals" id="stTotals"></div>
+    <button class="btn btn-line btn-block" id="newOrder" style="margin-top:6px">طلب جديد</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var table = params.get('t') || '7';
+  document.getElementById('tableChip').textContent = 'ترابيزة ' + table;
+
+  var cart = {};           // id -> {id, name, price, qty, note}
+  var activeCat = 'all';
+  var currentOrder = null;
+
+  /* tabs */
+  var tabs = document.getElementById('tabs');
+  CAFE.CATS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.textContent = c.name;
+    b.dataset.cat = c.id;
+    if (c.id === 'all') b.classList.add('on');
+    b.onclick = function () {
+      activeCat = c.id;
+      [].forEach.call(tabs.children, function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      renderItems();
+    };
+    tabs.appendChild(b);
+  });
+
+  var itemsEl = document.getElementById('items');
+  function renderItems() {
+    itemsEl.innerHTML = '';
+    CAFE.MENU.filter(function (m) { return activeCat === 'all' || m.cat === activeCat; })
+      .forEach(function (m) {
+        var el = document.createElement('div');
+        el.className = 'item';
+        var q = cart[m.id] ? cart[m.id].qty : 0;
+        el.innerHTML =
+          '<div class="em">' + m.em + '</div>' +
+          '<div><div class="nm">' + m.name + '</div><div class="ds">' + m.desc + '</div>' +
+          '<div class="pr">' + CAFE.money(m.price) + '</div></div>' +
+          (q ? '<div class="qty"><button data-dec="' + m.id + '">−</button><b>' + q + '</b><button data-inc="' + m.id + '">+</button></div>'
+             : '<button class="add" data-inc="' + m.id + '">+</button>');
+        itemsEl.appendChild(el);
+      });
+  }
+
+  itemsEl.addEventListener('click', function (e) {
+    var inc = e.target.closest('[data-inc]');
+    var dec = e.target.closest('[data-dec]');
+    if (inc) {
+      var id = inc.dataset.inc;
+      var m = CAFE.menuItem(id);
+      if (!cart[id]) cart[id] = { id: id, name: m.name, price: m.price, qty: 0, note: '' };
+      cart[id].qty++;
+      if (navigator.vibrate) navigator.vibrate(8);
+    } else if (dec) {
+      var id2 = dec.dataset.dec;
+      if (cart[id2]) { cart[id2].qty--; if (cart[id2].qty <= 0) delete cart[id2]; }
+    } else { return; }
+    renderItems(); updateBar();
+  });
+
+  function cartItems() { return Object.keys(cart).map(function (k) { return cart[k]; }); }
+  function count() { return cartItems().reduce(function (s, i) { return s + i.qty; }, 0); }
+
+  function updateBar() {
+    var bar = document.getElementById('cartbar');
+    var n = count();
+    document.getElementById('cartN').textContent = n;
+    document.getElementById('cartT').textContent = CAFE.money(CAFE.calc(cartItems()).total);
+    bar.classList.toggle('show', n > 0);
+  }
+
+  /* sheet */
+  var sheet = document.getElementById('sheet'), bg = document.getElementById('sheetBg');
+  function openSheet() { sheet.classList.add('show'); bg.classList.add('show'); }
+  function closeSheet() { sheet.classList.remove('show'); bg.classList.remove('show'); }
+  bg.onclick = closeSheet;
+  document.getElementById('closeSheet').onclick = closeSheet;
+  document.getElementById('cartGo').onclick = function () { renderCart(); openSheet(); };
+
+  function renderCart() {
+    var lines = document.getElementById('cartLines');
+    lines.innerHTML = '';
+    cartItems().forEach(function (i) {
+      var d = document.createElement('div');
+      d.className = 'cart-line';
+      d.innerHTML = '<div style="flex:1"><div class="nm">' + i.name + '</div>' +
+        '<div class="sub">' + CAFE.money(i.price) + ' × ' + i.qty + '</div></div>' +
+        '<div class="qty"><button data-dec="' + i.id + '">−</button><b>' + i.qty + '</b><button data-inc="' + i.id + '">+</button></div>' +
+        '<b style="min-width:64px;text-align:end;color:#152a22">' + CAFE.money(i.price * i.qty) + '</b>';
+      lines.appendChild(d);
+    });
+    if (!cartItems().length) lines.innerHTML = '<p class="muted small">السلة فاضية.</p>';
+    var t = CAFE.calc(cartItems());
+    document.getElementById('cartTotals').innerHTML =
+      '<div><span>المجموع</span><b>' + CAFE.money(t.subtotal) + '</b></div>' +
+      '<div><span>خدمة ١٢٪</span><b>' + CAFE.money(t.service) + '</b></div>' +
+      '<div><span>ضريبة ١٤٪</span><b>' + CAFE.money(t.vat) + '</b></div>' +
+      '<div class="grand"><span>الإجمالي</span><b>' + CAFE.money(t.total) + '</b></div>';
+  }
+
+  sheet.addEventListener('click', function (e) {
+    var inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+    if (inc) { cart[inc.dataset.inc].qty++; }
+    else if (dec) { var id = dec.dataset.dec; cart[id].qty--; if (cart[id].qty <= 0) delete cart[id]; }
+    else return;
+    renderItems(); renderCart(); updateBar();
+  });
+
+  /* confirm order */
+  document.getElementById('confirmBtn').onclick = function () {
+    if (!cartItems().length) { PH.toast('اختار حاجة الأول', 'bad'); return; }
+    var note = document.getElementById('orderNote').value.trim();
+    var order = CAFE.create({
+      table: table, source: 'qr',
+      items: cartItems().map(function (i) { return { id: i.id, name: i.name, price: i.price, qty: i.qty }; }),
+      note: note
+    });
+    currentOrder = order;
+    cart = {}; renderItems(); updateBar();
+    document.getElementById('sheetCart').style.display = 'none';
+    document.getElementById('sheetStatus').style.display = '';
+    document.getElementById('stNo').textContent = '#' + order.no;
+    document.getElementById('stTable').textContent = 'ترابيزة ' + table;
+    renderStatus();
+    openSheet();
+    PH.toast('تم إرسال الطلب للمطبخ', 'ok');
+  };
+
+  document.getElementById('newOrder').onclick = function () {
+    currentOrder = null;
+    document.getElementById('sheetCart').style.display = '';
+    document.getElementById('sheetStatus').style.display = 'none';
+    document.getElementById('orderNote').value = '';
+    closeSheet();
+  };
+
+  function renderStatus() {
+    if (!currentOrder) return;
+    var o = CAFE.byId(currentOrder.id) || currentOrder;
+    var steps = [
+      { k: 'new', t: 'الطلب اتسجل', d: 'وصل للمطبخ' },
+      { k: 'preparing', t: 'جاري التحضير', d: 'الفريق بيجهّز طلبك' },
+      { k: 'ready', t: 'جاهز', d: 'هيوصلك على الترابيزة' },
+      { k: 'served', t: 'اتسلّم', d: 'بالهنا والشفا' }
+    ];
+    var order = ['new', 'preparing', 'ready', 'served', 'paid'];
+    var idx = order.indexOf(o.status);
+    document.getElementById('stSteps').innerHTML = steps.map(function (s, i) {
+      var cls = i < idx ? 'on' : (i === idx ? 'now' : '');
+      return '<div class="step-v ' + cls + '"><span class="d">' + (i < idx ? '✓' : (i + 1)) + '</span><div><b>' + s.t + '</b><span>' + s.d + '</span></div></div>';
+    }).join('');
+    document.getElementById('stTotals').innerHTML =
+      '<div><span>عدد الأصناف</span><b>' + o.items.reduce(function (a, i) { return a + i.qty; }, 0) + '</b></div>' +
+      '<div class="grand"><span>الإجمالي</span><b>' + CAFE.money(o.total) + '</b></div>';
+  }
+
+  CAFE.watch(function () { if (currentOrder) renderStatus(); });
+
+  renderItems(); updateBar();
+})();
+</script>
+</body>
+</html>

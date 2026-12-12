@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كافيه سمارت — الكاشير</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310231c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23E2AB72'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/cafe.css">
+<style>
+  .stat-mini{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  .stat-mini div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:.8rem;color:var(--muted)}
+  .stat-mini b{display:block;color:var(--ink);font-size:1.05rem}
+  .tbl-pick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tbl-pick button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:.8rem;color:var(--body)}
+  .tbl-pick button.on{background:var(--g);color:#fff;border-color:var(--g)}
+  .ticket-line{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line-soft)}
+  .ticket-line .nm{font-weight:700;color:var(--ink);font-size:.86rem}
+  .ticket-line .sub{font-size:.72rem;color:var(--muted)}
+  .ticket-line .qty{display:flex;align-items:center;gap:5px;margin-inline-start:auto;background:#f4efe5;border-radius:9px;padding:2px}
+  .ticket-line .qty button{width:24px;height:24px;border-radius:6px;border:none;background:#fff;cursor:pointer}
+  .ticket-line .qty b{font-size:.8rem;min-width:16px;text-align:center}
+  .tot div{display:flex;justify-content:space-between;font-size:.85rem;padding:3px 0}
+  .tot .g{border-top:1px solid var(--line);margin-top:6px;padding-top:7px;font-weight:800;color:var(--ink);font-size:1rem}
+  .empty{color:var(--muted);font-size:.85rem;text-align:center;padding:30px 10px}
+  .tabs-line{display:flex;gap:6px;overflow:auto;margin-bottom:12px;padding-bottom:2px}
+  .tabs-line button{white-space:nowrap;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--body)}
+  .tabs-line button.on{background:var(--g);color:#fff;border-color:var(--g)}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script src="../../assets/cafe-data.js"></script>
+<script>PH.demoBar({title:'نظام كافيه — كاشير', back:'./'});</script>
+
+<div class="pos" style="min-height:calc(100vh - 45px)">
+  <div class="pos-main">
+    <div class="pos-head">
+      <h1>الكاشير</h1>
+      <span class="badge" id="shift">شيفت الصبح</span>
+      <span class="spacer"></span>
+      <a class="btn btn-line btn-sm" href="kitchen.html" target="_blank">شاشة المطبخ ↗</a>
+      <a class="btn btn-line btn-sm" href="menu.html?t=7" target="_blank">منيو العميل ↗</a>
+    </div>
+
+    <div class="stat-mini">
+      <div>مبيعات الشيفت<b id="sSales">0 ج.م</b></div>
+      <div>أوردرات مدفوعة<b id="sPaid">0</b></div>
+      <div>أوردرات مفتوحة<b id="sOpen">0</b></div>
+      <div>متوسط الفاتورة<b id="sAvg">0 ج.م</b></div>
+    </div>
+
+    <div class="tbl-pick" id="tblPick"></div>
+    <div class="tabs-line" id="tabs"></div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+
+  <aside class="pos-side">
+    <div class="top">
+      <div class="row">
+        <b style="color:var(--ink)" id="ticketTitle">فاتورة جديدة</b>
+        <span class="badge" id="ticketTbl">تيك أواي</span>
+        <span class="spacer"></span>
+        <button class="btn btn-line btn-sm" id="clearTicket">مسح</button>
+      </div>
+    </div>
+
+    <div class="list">
+      <div id="openList"></div>
+    </div>
+
+    <div class="foot">
+      <div class="tot" id="totals"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
+        <button class="btn btn-line" id="sendKitchen">للمطبخ</button>
+        <button class="btn btn-copper" id="payBtn">تحصيل</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- payment modal -->
+<div class="modal" id="payModal">
+  <div class="box">
+    <h3 style="margin-top:0">تحصيل الفاتورة</h3>
+    <div class="small muted" id="paySub">—</div>
+    <div class="pay-opt">
+      <button class="on" data-m="cash">كاش 💵</button>
+      <button data-m="card">فيزا 💳</button>
+    </div>
+    <div id="cashBox">
+      <label class="small muted">المبلغ المستلم</label>
+      <input id="cashIn" type="number" inputmode="numeric" class="note-in" style="margin:6px 0 10px" placeholder="مثال: 200">
+      <div class="small" style="color:var(--ink);font-weight:800" id="changeOut">الباقي: —</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-line" style="flex:1" id="payCancel">إلغاء</button>
+      <button class="btn btn-copper" style="flex:1.4" id="payConfirm">تأكيد الدفع</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var state = { table: null, cart: {}, selected: null, payMethod: 'cash' };
+
+  /* tables */
+  var tblPick = document.getElementById('tblPick');
+  var tables = ['تيك أواي', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨'];
+  tables.forEach(function (t, i) {
+    var b = document.createElement('button');
+    b.textContent = i === 0 ? t : 'ترابيزة ' + t;
+    b.dataset.t = i === 0 ? '' : t;
+    if (i === 0) b.classList.add('on');
+    b.onclick = function () {
+      state.table = b.dataset.t;
+      state.selected = null;
+      [].forEach.call(tblPick.children, function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      renderTicket(); renderOpen();
+    };
+    tblPick.appendChild(b);
+  });
+
+  /* product grid */
+  var activeCat = 'all';
+  var tabs = document.getElementById('tabs');
+  CAFE.CATS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.textContent = c.name; b.dataset.cat = c.id;
+    if (c.id === 'all') b.classList.add('on');
+    b.onclick = function () {
+      activeCat = c.id;
+      [].forEach.call(tabs.children, function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); renderGrid();
+    };
+    tabs.appendChild(b);
+  });
+
+  var pgrid = document.getElementById('pgrid');
+  function renderGrid() {
+    pgrid.innerHTML = '';
+    CAFE.MENU.filter(function (m) { return activeCat === 'all' || m.cat === activeCat; }).forEach(function (m) {
+      var el = document.createElement('button');
+      el.className = 'pcard';
+      el.innerHTML = '<div class="em">' + m.em + '</div><b>' + m.name + '</b><span>' + CAFE.money(m.price) + '</span>';
+      el.onclick = function () {
+        if (state.selected) { PH.toast('الفاتورة دي مقفولة — اعمل فاتورة جديدة', 'bad'); return; }
+        if (!state.cart[m.id]) state.cart[m.id] = { id: m.id, name: m.name, price: m.price, qty: 0 };
+        state.cart[m.id].qty++;
+        renderTicket();
+      };
+      pgrid.appendChild(el);
+    });
+  }
+
+  function cartItems() { return Object.keys(state.cart).map(function (k) { return state.cart[k]; }); }
+
+  function ticketItems() {
+    return state.selected ? state.selected.items : cartItems();
+  }
+
+  function renderTicket() {
+    var t = CAFE.calc(ticketItems(), state.selected ? state.selected.discount : 0);
+    document.getElementById('ticketTitle').textContent = state.selected ? 'فاتورة #' + state.selected.no : 'فاتورة جديدة';
+    document.getElementById('ticketTbl').textContent = (state.selected ? state.selected.table : state.table) ? 'ترابيزة ' + (state.selected ? state.selected.table : state.table) : 'تيك أواي';
+
+    var listEl = document.getElementById('openList');
+    if (state.selected) {
+      listEl.innerHTML = '<div class="small muted" style="margin-bottom:8px">تفاصيل الفاتورة</div>' +
+        state.selected.items.map(function (i) {
+          return '<div class="ticket-line"><div><div class="nm">' + i.name + '</div><div class="sub">' + CAFE.money(i.price) + ' × ' + i.qty + '</div></div>' +
+            '<b style="margin-inline-start:auto;font-size:.85rem;color:#152a22">' + CAFE.money(i.price * i.qty) + '</b></div>';
+        }).join('') +
+        '<div style="margin-top:12px"><span class="badge ' + (state.selected.status === 'new' ? 'warn' : 'ok') + '">' + CAFE.statusLabel(state.selected.status) + '</span></div>';
+    } else {
+      var open = CAFE.openOrders();
+      var html = '<div class="small muted" style="margin-bottom:8px">الفاتورة الحالية</div>';
+      if (!cartItems().length) {
+        html += '<div class="empty">دوس على أي صنف يتحط في الفاتورة</div>';
+      } else {
+        html += cartItems().map(function (i) {
+          return '<div class="ticket-line"><div><div class="nm">' + i.name + '</div><div class="sub">' + CAFE.money(i.price) + '</div></div>' +
+            '<div class="qty"><button data-dec="' + i.id + '">−</button><b>' + i.qty + '</b><button data-inc="' + i.id + '">+</button></div>' +
+            '<b style="min-width:62px;text-align:end;font-size:.85rem;color:#152a22">' + CAFE.money(i.price * i.qty) + '</b></div>';
+        }).join('');
+      }
+      if (open.length) {
+        html += '<div class="small muted" style="margin:16px 0 8px">أوردرات مفتوحة (' + open.length + ')</div>';
+        html += open.map(function (o) {
+          return '<div class="open-order" data-open="' + o.id + '">' +
+            '<div><div class="no">#' + o.no + (o.table ? ' — ترابيزة ' + o.table : ' — تيك أواي') + '</div>' +
+            '<div class="meta">' + o.items.reduce(function (a, i) { return a + i.qty; }, 0) + ' صنف · ' + CAFE.statusLabel(o.status) + '</div></div>' +
+            '<span class="amt">' + CAFE.money(o.total) + '</span></div>';
+        }).join('');
+      }
+      listEl.innerHTML = html;
+    }
+
+    document.getElementById('totals').innerHTML =
+      '<div><span>المجموع</span><b>' + CAFE.money(t.subtotal) + '</b></div>' +
+      '<div><span>خدمة ١٢٪</span><b>' + CAFE.money(t.service) + '</b></div>' +
+      '<div><span>ضريبة ١٤٪</span><b>' + CAFE.money(t.vat) + '</b></div>' +
+      '<div class="g"><span>الإجمالي</span><b>' + CAFE.money(t.total) + '</b></div>';
+
+    document.getElementById('sendKitchen').textContent = state.selected ? 'إعادة إرسال' : 'للمطبخ';
+    document.getElementById('payBtn').disabled = !ticketItems().length;
+    document.getElementById('sendKitchen').disabled = !ticketItems().length;
+    renderStats();
+  }
+
+  document.getElementById('openList').addEventListener('click', function (e) {
+    var q = e.target.closest('[data-inc],[data-dec]');
+    if (q) {
+      var id = q.dataset.inc || q.dataset.dec;
+      if (!state.cart[id]) return;
+      if (q.dataset.inc) state.cart[id].qty++; else state.cart[id].qty--;
+      if (state.cart[id].qty <= 0) delete state.cart[id];
+      renderTicket(); return;
+    }
+    var o = e.target.closest('[data-open]');
+    if (o) {
+      state.selected = CAFE.byId(o.dataset.open);
+      renderTicket();
+    }
+  });
+
+  document.getElementById('clearTicket').onclick = function () {
+    state.cart = {}; state.selected = null; renderTicket();
+  };
+
+  document.getElementById('sendKitchen').onclick = function () {
+    var items = ticketItems();
+    if (!items.length) return;
+    if (state.selected) {
+      CAFE.patch(state.selected.id, { status: 'new' });
+      PH.toast('اترسل للمطبخ تاني', 'ok');
+    } else {
+      var o = CAFE.create({ table: state.table || '', source: 'pos', items: items.map(function (i) { return { id: i.id, name: i.name, price: i.price, qty: i.qty }; }) });
+      state.cart = {}; state.selected = o;
+      PH.toast('فاتورة #' + o.no + ' راحت للمطبخ', 'ok');
+    }
+    renderTicket();
+  };
+
+  /* payment */
+  var payModal = document.getElementById('payModal');
+  function ticketTotal() { return CAFE.calc(ticketItems(), state.selected ? state.selected.discount : 0).total; }
+
+  document.getElementById('payBtn').onclick = function () {
+    if (!ticketItems().length) return;
+    document.getElementById('paySub').textContent = 'الإجمالي المطلوب: ' + CAFE.money(ticketTotal());
+    document.getElementById('cashIn').value = '';
+    document.getElementById('changeOut').textContent = 'الباقي: —';
+    payModal.classList.add('show');
+  };
+  document.getElementById('payCancel').onclick = function () { payModal.classList.remove('show'); };
+  payModal.addEventListener('click', function (e) { if (e.target === payModal) payModal.classList.remove('show'); });
+
+  document.querySelectorAll('.pay-opt button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('.pay-opt button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); state.payMethod = b.dataset.m;
+      document.getElementById('cashBox').style.display = state.payMethod === 'cash' ? '' : 'none';
+    };
+  });
+
+  document.getElementById('cashIn').addEventListener('input', function () {
+    var v = parseFloat(this.value || '0');
+    var ch = v - ticketTotal();
+    document.getElementById('changeOut').textContent = 'الباقي: ' + (v > 0 ? CAFE.money(Math.max(ch, 0)) : '—');
+  });
+
+  document.getElementById('payConfirm').onclick = function () {
+    var o = state.selected;
+    if (!o) {
+      o = CAFE.create({ table: state.table || '', source: 'pos', items: ticketItems().map(function (i) { return { id: i.id, name: i.name, price: i.price, qty: i.qty }; }) });
+    }
+    var cash = parseFloat(document.getElementById('cashIn').value || '0');
+    if (state.payMethod === 'cash' && cash < o.total) { PH.toast('المبلغ المستلم أقل من الإجمالي', 'bad'); return; }
+    CAFE.patch(o.id, { status: 'paid', paidBy: state.payMethod, paidAt: Date.now(), cashIn: state.payMethod === 'cash' ? cash : null });
+    payModal.classList.remove('show');
+    state.cart = {}; state.selected = null;
+    PH.toast('تم التحصيل — فاتورة #' + o.no, 'ok');
+    renderTicket();
+    window.open('receipt.html?o=' + o.id, '_blank');
+  };
+
+  function renderStats() {
+    var all = CAFE.orders();
+    var paid = all.filter(function (o) { return o.status === 'paid'; });
+    var sales = paid.reduce(function (s, o) { return s + o.total; }, 0);
+    document.getElementById('sSales').textContent = CAFE.money(sales);
+    document.getElementById('sPaid').textContent = paid.length;
+    document.getElementById('sOpen').textContent = CAFE.openOrders().length;
+    document.getElementById('sAvg').textContent = paid.length ? CAFE.money(sales / paid.length) : '0 ج.م';
+  }
+
+  CAFE.watch(function () {
+    if (state.selected) {
+      var fresh = CAFE.byId(state.selected.id);
+      if (fresh && fresh.status !== state.selected.status) state.selected = fresh;
+    }
+    renderTicket();
+  });
+
+  CAFE.seedIfEmpty();
+  renderGrid(); renderTicket();
+})();
+</script>
+</body>
+</html>

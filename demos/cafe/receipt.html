@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاتورة — كافيه سمارت</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310231c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23E2AB72'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/cafe.css">
+<style>
+  .r-actions{max-width:420px;margin:0 auto 40px;display:flex;gap:8px}
+</style>
+</head>
+<body style="background:var(--cream)">
+<script src="../../assets/ui.js"></script>
+<script src="../../assets/cafe-data.js"></script>
+
+<div class="receipt-wrap" id="receipt">
+  <div class="r-head">
+    <div class="lg">☕</div>
+    <h2>كافيه سمارت</h2>
+    <div class="small muted">٢٧ شارع التسعين — القاهرة الجديدة<br>سجل ضريبي ١٢٣-٤٥٦-٧٨٩</div>
+  </div>
+  <div class="r-meta">
+    <span id="rNo">فاتورة #—</span>
+    <span id="rDate">—</span>
+  </div>
+  <div class="r-meta" style="border-bottom:none;padding-bottom:4px">
+    <span id="rTable">—</span>
+    <span id="rCashier">كاشير: أحمد</span>
+  </div>
+  <div class="r-items" id="rItems"></div>
+  <div class="r-tot" id="rTot"></div>
+  <div class="r-foot">
+    <div style="font-weight:800;color:var(--ink);margin-bottom:4px">شكرًا لزيارتك 🌿</div>
+    <div>فاتورة إلكترونية — كافيه سمارت</div>
+    <div style="margin-top:8px;font-size:.7rem">هذه فاتورة ديمو من برايم هب</div>
+  </div>
+</div>
+
+<div class="r-actions no-print">
+  <button class="btn btn-copper" style="flex:1" onclick="window.print()">طباعة الفاتورة</button>
+  <a class="btn btn-line" style="flex:1" href="cashier.html">رجوع للكاشير</a>
+</div>
+
+<script>
+(function () {
+  PH.demoBar({title:'نظام كافيه — فاتورة', back:'./'});
+  var id = new URLSearchParams(location.search).get('o');
+  var o = id ? CAFE.byId(id) : null;
+
+  if (!o) {
+    // fallback: latest order
+    var all = CAFE.orders();
+    o = all[all.length - 1];
+  }
+  if (!o) {
+    document.getElementById('rItems').innerHTML = '<p class="muted center">مفيش فاتورة. اعمل أوردر من الكاشير الأول.</p>';
+    return;
+  }
+
+  document.getElementById('rNo').textContent = 'فاتورة #' + o.no;
+  var d = new Date(o.createdAt);
+  document.getElementById('rDate').textContent = d.toLocaleDateString('ar-EG') + ' — ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+  document.getElementById('rTable').textContent = o.table ? 'ترابيزة ' + o.table : 'تيك أواي';
+  document.getElementById('rItems').innerHTML = o.items.map(function (i) {
+    return '<div class="r-item"><span>' + i.name + ' <span class="q">× ' + i.qty + '</span></span><span>' + CAFE.money(i.price * i.qty) + '</span></div>';
+  }).join('');
+  document.getElementById('rTot').innerHTML =
+    '<div><span>المجموع</span><span>' + CAFE.money(o.subtotal) + '</span></div>' +
+    '<div><span>خدمة ١٢٪</span><span>' + CAFE.money(o.service) + '</span></div>' +
+    '<div><span>ضريبة قيمة مضافة ١٤٪</span><span>' + CAFE.money(o.vat) + '</span></div>' +
+    '<div class="g"><span>الإجمالي</span><span>' + CAFE.money(o.total) + '</span></div>' +
+    (o.paidBy ? '<div style="margin-top:6px;font-size:.78rem;color:#4a5b54"><span>طريقة الدفع</span><span>' + (o.paidBy === 'cash' ? 'كاش' : 'فيزا') + '</span></div>' : '');
+})();
+</script>
+</body>
+</html>

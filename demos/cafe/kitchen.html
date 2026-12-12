@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كافيه سمارت — شاشة المطبخ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310231c'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%23E2AB72'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/cafe.css">
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script src="../../assets/cafe-data.js"></script>
+<script>PH.demoBar({title:'نظام كافيه — شاشة المطبخ', back:'./'});</script>
+
+<div class="kds">
+  <div class="kds-head">
+    <h1>المطبخ — الشاشة الحية</h1>
+    <span class="badge ok" id="liveBadge">● متصل</span>
+    <span class="spacer"></span>
+    <a class="btn btn-line btn-sm" href="cashier.html" target="_blank" style="background:#183a2e;color:#dbe6e0;border-color:rgba(255,255,255,.12)">الكاشير ↗</a>
+    <a class="btn btn-line btn-sm" href="menu.html?t=7" target="_blank" style="background:#183a2e;color:#dbe6e0;border-color:rgba(255,255,255,.12)">منيو العميل ↗</a>
+  </div>
+
+  <div class="kds-cols">
+    <div class="kcol"><h2>طلبات جديدة <span class="c" id="cNew">0</span></h2><div id="colNew"></div></div>
+    <div class="kcol"><h2>جاري التحضير <span class="c" id="cPrep">0</span></h2><div id="colPrep"></div></div>
+    <div class="kcol"><h2>جاهز للتسليم <span class="c" id="cReady">0</span></h2><div id="colReady"></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  function elapsed(ts) {
+    var s = Math.floor((Date.now() - ts) / 1000);
+    var m = Math.floor(s / 60);
+    return m < 1 ? 'الآن' : m + ' د';
+  }
+
+  function card(o) {
+    var mins = (Date.now() - o.createdAt) / 60000;
+    var acts = '';
+    if (o.status === 'new') acts = '<button class="a-start" data-go="preparing" data-id="' + o.id + '">ابدأ التحضير</button>';
+    else if (o.status === 'preparing') acts = '<button class="a-ready" data-go="ready" data-id="' + o.id + '">جاهز</button>';
+    else if (o.status === 'ready') acts = '<button class="a-done" data-go="served" data-id="' + o.id + '">اتسلّم</button>';
+    return '<div class="kcard' + (mins > 8 && o.status !== 'ready' ? ' urgent' : '') + '" data-ts="' + o.createdAt + '">' +
+      '<div class="h"><span class="no">#' + o.no + '</span>' +
+      '<span class="tbl">' + (o.table ? 'ترابيزة ' + o.table : 'تيك أواي') + '</span>' +
+      '<span class="tm">' + elapsed(o.createdAt) + '</span></div>' +
+      '<ul>' + o.items.map(function (i) { return '<li><b>' + i.qty + '×</b> ' + i.name + '</li>'; }).join('') + '</ul>' +
+      (o.note ? '<div style="font-size:.78rem;color:#e2ab72;margin-top:6px">ملاحظة: ' + o.note + '</div>' : '') +
+      '<div class="acts">' + acts + '</div></div>';
+  }
+
+  function render() {
+    var open = CAFE.openOrders();
+    var groups = { new: [], preparing: [], ready: [] };
+    open.forEach(function (o) { if (groups[o.status]) groups[o.status].push(o); });
+
+    var map = { new: 'colNew', preparing: 'colPrep', ready: 'colReady' };
+    ['new', 'preparing', 'ready'].forEach(function (k) {
+      var el = document.getElementById(map[k]);
+      el.innerHTML = groups[k].length ? groups[k].map(card).join('') : '<div class="kempty">مفيش طلبات هنا</div>';
+    });
+    document.getElementById('cNew').textContent = groups.new.length;
+    document.getElementById('cPrep').textContent = groups.preparing.length;
+    document.getElementById('cReady').textContent = groups.ready.length;
+  }
+
+  document.body.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-go]');
+    if (!b) return;
+    CAFE.patch(b.dataset.id, { status: b.dataset.go });
+    PH.toast('تم التحديث — ' + CAFE.statusLabel(b.dataset.go), 'ok');
+    render();
+  });
+
+  CAFE.seedIfEmpty();
+  CAFE.watch(render);
+  /* update only the elapsed-time labels; never rebuild the cards (it would restart their animation) */
+  setInterval(function () {
+    document.querySelectorAll('.kcard').forEach(function (card) {
+      var tm = card.querySelector('.tm');
+      if (!tm) return;
+      var ts = parseInt(card.dataset.ts, 10);
+      tm.textContent = elapsed(ts);
+      if ((Date.now() - ts) / 60000 > 8) card.classList.add('urgent');
+    });
+  }, 15000);
+  render();
+})();
+</script>
+</body>
+</html>
