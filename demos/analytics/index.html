@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد تحليل — شركة النور</title>
+<meta name="description" content="تحليل بيانات: قمع التحويل، شرائح العملاء، تكرار الشراء، وتحليل الفروع — ديمو من برايم هب.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b2f3a'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='32' font-weight='700' text-anchor='middle' fill='%2366d9c4'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/base.css">
+<style>
+  :root{--ink:#0b2f3a;--body:#3f5a63;--muted:#77909a;--line:rgba(11,47,58,.12);--soft:#f2f8f9;--mint:#66d9c4;--blue:#3b82c4;--amber:#e8a33d;--red:#c9483a}
+  body{background:#f2f8f9}
+  .head{position:sticky;top:44px;z-index:50;background:rgba(242,248,249,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .head .container{display:flex;align-items:center;gap:14px;height:68px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:800;color:var(--ink)}
+  .logo .m{width:38px;height:38px;border-radius:11px;background:var(--ink);color:var(--mint);display:grid;place-items:center;font-family:Georgia,serif;font-size:1.2rem;font-weight:700}
+  .logo small{display:block;font-size:.66rem;color:var(--muted);font-weight:600;line-height:1}
+  .seg{margin-inline-start:auto;display:flex;background:#fff;border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+  .seg button{border:none;background:none;padding:7px 12px;border-radius:9px;font-family:inherit;font-size:.8rem;font-weight:700;color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--ink);color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 50px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px}
+  .kpi b{display:block;font-size:1.4rem;color:var(--ink);font-weight:800;line-height:1.3}
+  .kpi span{font-size:.76rem;color:var(--muted)}
+  .kpi i{font-style:normal;font-size:.72rem;font-weight:800;padding:2px 7px;border-radius:999px;margin-top:6px;display:inline-block}
+  .up{background:rgba(47,158,110,.13);color:#1f7a54}
+  .down{background:rgba(201,72,58,.12);color:#a5352a}
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:980px){.grid2{grid-template-columns:1fr}}
+  .pane{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+  .pane h3{font-size:.92rem;margin:0 0 2px;color:var(--ink)}
+  .pane .sub{font-size:.76rem;color:var(--muted);margin-bottom:14px}
+  /* funnel */
+  .funnel{display:grid;gap:10px}
+  .fstep{display:flex;align-items:center;gap:12px}
+  .fstep .lbl{width:96px;font-size:.8rem;color:var(--body);font-weight:700}
+  .fstep .bar{flex:1;height:34px;border-radius:9px;background:var(--soft);position:relative;overflow:hidden}
+  .fstep .bar i{display:block;height:100%;border-radius:9px;width:0;transition:width .9s cubic-bezier(.2,.8,.3,1);background:linear-gradient(90deg,#0b2f3a,#3b82c4)}
+  .fstep .val{width:76px;text-align:end;font-size:.82rem;font-weight:800;color:var(--ink)}
+  .fstep .pct{width:52px;text-align:end;font-size:.74rem;color:var(--muted)}
+  /* segments table */
+  table{width:100%;border-collapse:collapse;font-size:.84rem}
+  th{text-align:start;font-size:.72rem;color:var(--muted);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:9px 6px;border-bottom:1px solid rgba(11,47,58,.06);color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  .dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-inline-end:7px}
+  .hbar{height:7px;border-radius:4px;background:#eef4f6;overflow:hidden}
+  .hbar i{display:block;height:100%;border-radius:4px;width:0;transition:width .8s ease}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.78rem;margin-top:10px;color:var(--body)}
+  .legend span{display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<script src="../../assets/ui.js"></script>
+<script>PH.demoBar({title:'داشبورد تحليل — شركة النور', back:'../../'});</script>
+
+<header class="head">
+  <div class="container">
+    <a class="logo" href="./"><span class="m">A</span><span>شركة النور — تحليل البيانات<small>عملاء · تحويل · فروع</small></span></a>
+    <div class="seg" id="seg">
+      <button data-p="30" class="on">٣٠ يوم</button>
+      <button data-p="90">٩٠ يوم</button>
+      <button data-p="365">سنة</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><b id="k1">—</b><span>زوار الموقع</span><i class="up" id="d1">▲ —</i></div>
+    <div class="kpi"><b id="k2">—</b><span>معدل التحويل</span><i class="up" id="d2">▲ —</i></div>
+    <div class="kpi"><b id="k3">—</b><span>متوسط قيمة الطلب</span><i class="up" id="d3">▲ —</i></div>
+    <div class="kpi"><b id="k4">—</b><span>عملاء متكررين</span><i class="down" id="d4">▼ —</i></div>
+  </div>
+
+  <div class="grid2">
+    <section class="pane">
+      <h3>قمع التحويل</h3>
+      <div class="sub">من الزيارة لحد الشراء — وإيه اللي بيتسرب في كل خطوة</div>
+      <div class="funnel" id="funnel"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#3b82c4"></i> عدد الزوار في كل مرحلة</span>
+        <span><i class="dot" style="background:#c9483a"></i> نسبة التسرب</span>
+      </div>
+    </section>
+
+    <section class="pane">
+      <h3>شرائح العملاء</h3>
+      <div class="sub">توزيع الإيراد على شرائح RFM</div>
+      <table>
+        <thead><tr><th>الشريحة</th><th>عملاء</th><th>الإيراد</th><th style="width:32%">النسبة</th></tr></thead>
+        <tbody id="segBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="pane">
+      <h3>تكرار الشراء</h3>
+      <div class="sub">كام عميل اشترى مرة / مرتين / ٣ مرات أو أكتر</div>
+      <svg id="repeat" viewBox="0 0 560 200" style="width:100%;height:200px"></svg>
+      <div class="legend">
+        <span><i class="dot" style="background:#66d9c4"></i> مرة واحدة</span>
+        <span><i class="dot" style="background:#3b82c4"></i> مرتين</span>
+        <span><i class="dot" style="background:#0b2f3a"></i> ٣ مرات أو أكتر</span>
+      </div>
+    </section>
+
+    <section class="pane">
+      <h3>أداء الفروع</h3>
+      <div class="sub">الإيراد ومعدل التحويل لكل فرع</div>
+      <table>
+        <thead><tr><th>الفرع</th><th>أوردرات</th><th>إيراد</th><th style="width:30%">تحويل</th></tr></thead>
+        <tbody id="branchBody"></tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  function ar(n) { return Number(n).toLocaleString('ar-EG', { maximumFractionDigits: 1 }); }
+  function money(n) { return Math.round(n).toLocaleString('ar-EG') + ' ج.م'; }
+  var P = { 30: 1, 90: 2.7, 365: 9.4 };
+
+  var FUNNEL = [
+    { n: 'زيارة الموقع', v: 48200, c: '#3b82c4' },
+    { n: 'شاهد منتج', v: 26400 },
+    { n: 'أضاف للسلة', v: 9800 },
+    { n: 'بدأ الدفع', v: 4200 },
+    { n: 'أتم الشراء', v: 2360 }
+  ];
+  var SEGMENTS = [
+    { n: 'عملاء VIP', c: '#0b2f3a', cust: 148, rev: 486000 },
+    { n: 'متكررين', c: '#3b82c4', cust: 612, rev: 398000 },
+    { n: 'جدد', c: '#66d9c4', cust: 1840, rev: 264000 },
+    { n: 'في خطر', c: '#e8a33d', cust: 320, rev: 96000 },
+    { n: 'نائمين', c: '#c9483a', cust: 890, rev: 41000 }
+  ];
+  var BRANCHES = [
+    { n: 'مدينة نصر', orders: 820, rev: 412000, rate: 4.9 },
+    { n: 'المعادي', orders: 640, rev: 318000, rate: 4.1 },
+    { n: 'أونلاين', orders: 710, rev: 356000, rate: 3.6 },
+    { n: 'الإسكندرية', orders: 380, rev: 149000, rate: 3.2 }
+  ];
+
+  function render(period) {
+    var k = P[period];
+    document.getElementById('k1').textContent = ar(Math.round(48200 * k));
+    document.getElementById('k2').textContent = ar((4.9 + (period === 365 ? 0.6 : 0)).toFixed(1)) + '٪';
+    document.getElementById('k3').textContent = money(1180 + period / 30 * 12);
+    document.getElementById('k4').textContent = ar(Math.round(612 * k / (period === 365 ? 2.2 : 1)));
+    document.getElementById('d1').textContent = '▲ ' + ar((8 + period / 60).toFixed(1)) + '٪';
+    document.getElementById('d2').textContent = '▲ ' + ar((0.4 + period / 900).toFixed(1)) + ' نقطة';
+    document.getElementById('d3').textContent = '▲ ' + ar((2.1 + period / 500).toFixed(1)) + '٪';
+    document.getElementById('d4').textContent = '▼ ' + ar((1.2 + period / 400).toFixed(1)) + '٪';
+
+    /* funnel */
+    var max = FUNNEL[0].v;
+    document.getElementById('funnel').innerHTML = FUNNEL.map(function (f, i) {
+      var v = Math.round(f.v * k);
+      var pct = Math.round(v / (max * k) * 100);
+      var drop = i === 0 ? '' : ar(Math.round((1 - v / (FUNNEL[i - 1].v * k)) * 100)) + '٪ تسرب';
+      return '<div class="fstep"><span class="lbl">' + f.n + '</span>' +
+        '<span class="bar"><i data-w="' + pct + '"></i></span>' +
+        '<span class="val">' + ar(v) + '</span>' +
+        '<span class="pct" style="color:' + (i === 0 ? '#77909a' : '#c9483a') + '">' + drop + '</span></div>';
+    }).join('');
+    requestAnimationFrame(function () {
+      document.querySelectorAll('.fstep .bar i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
+    });
+
+    /* segments */
+    var totalRev = SEGMENTS.reduce(function (s, x) { return s + x.rev; }, 0);
+    document.getElementById('segBody').innerHTML = SEGMENTS.map(function (s) {
+      var pct = Math.round(s.rev / totalRev * 100);
+      return '<tr><td><span class="dot" style="background:' + s.c + '"></span>' + s.n + '</td>' +
+        '<td>' + ar(Math.round(s.cust * (period === 365 ? 1.9 : 1))) + '</td>' +
+        '<td><b>' + money(s.rev * k) + '</b></td>' +
+        '<td><div class="hbar"><i data-w="' + pct + '" style="background:' + s.c + '"></i></div>' +
+        '<span class="small muted">' + ar(pct) + '٪</span></td></tr>';
+    }).join('');
+    requestAnimationFrame(function () {
+      document.querySelectorAll('#segBody .hbar i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
+    });
+
+    /* repeat purchase */
+    var once = Math.round(1840 * k), twice = Math.round(612 * k), three = Math.round(148 * k);
+    var mx = Math.max(once, twice, three);
+    var bars = [
+      { l: 'مرة', v: once, c: '#66d9c4' },
+      { l: 'مرتين', v: twice, c: '#3b82c4' },
+      { l: '٣+', v: three, c: '#0b2f3a' }
+    ];
+    var W = 560, H = 200, padB = 30, bw = 90;
+    var svg = '';
+    for (var g = 0; g <= 3; g++) {
+      var y = 10 + (g / 3) * (H - 40);
+      svg += '<line x1="0" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="#eef4f6"/>';
+    }
+    bars.forEach(function (b, i) {
+      var h = (b.v / mx) * (H - 50);
+      var x = 90 + i * 160;
+      svg += '<rect x="' + x + '" y="' + (H - padB - h) + '" width="' + bw + '" height="' + h + '" rx="8" fill="' + b.c + '" ' +
+        'style="transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.3,1)" class="rb" data-i="' + i + '"/>';
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" font-size="11" fill="#77909a" text-anchor="middle">' + b.l + '</text>';
+      svg += '<text x="' + (x + bw / 2) + '" y="' + (H - padB - h - 8) + '" font-size="11" font-weight="700" fill="#0b2f3a" text-anchor="middle">' + ar(b.v) + '</text>';
+    });
+    var el = document.getElementById('repeat');
+    el.innerHTML = svg;
+    requestAnimationFrame(function () {
+      el.querySelectorAll('.rb').forEach(function (r) {
+        r.style.transitionDelay = (parseInt(r.dataset.i, 10) * 0.08) + 's';
+        r.style.transform = 'scaleY(1)';
+      });
+    });
+
+    /* branches */
+    var maxRev = Math.max.apply(null, BRANCHES.map(function (b) { return b.rev; }));
+    document.getElementById('branchBody').innerHTML = BRANCHES.map(function (b) {
+      return '<tr><td><b>' + b.n + '</b></td><td>' + ar(Math.round(b.orders * k)) + '</td>' +
+        '<td>' + money(b.rev * k) + '</td>' +
+        '<td><div class="hbar"><i data-w="' + Math.round(b.rev / maxRev * 100) + '" style="background:#3b82c4"></i></div>' +
+        '<span class="small muted">' + ar(b.rate) + '٪</span></td></tr>';
+    }).join('');
+    requestAnimationFrame(function () {
+      document.querySelectorAll('#branchBody .hbar i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
+    });
+  }
+
+  document.getElementById('seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(this.children, function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    render(parseInt(b.dataset.p, 10));
+  });
+
+  render(30);
+})();
+</script>
+</body>
+</html>
