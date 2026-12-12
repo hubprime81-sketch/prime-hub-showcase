@@ -64,9 +64,9 @@
   .pcard h3{font-size:.92rem;margin:0;color:var(--ink)}
   .pcard .desc{font-size:.75rem;color:var(--muted);min-height:2.2em}
   .pcard .stars{font-size:.72rem;color:#d79b2a}
-  .pcard .row{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px}
-  .price{font-weight:800;color:var(--ink);font-size:.95rem}
-  .price s{font-weight:600;color:var(--muted);font-size:.78rem;margin-inline-start:4px}
+  .pcard .row{margin-top:auto;display:flex;align-items:center;gap:6px;padding-top:8px}
+  .price{font-weight:800;color:var(--ink);font-size:.9rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .price s{font-weight:600;color:var(--muted);font-size:.7rem;margin-inline-start:4px}
   .add{margin-inline-start:auto;width:34px;height:34px;border-radius:10px;border:none;background:var(--brown);color:#fff;font-size:1.1rem;cursor:pointer;display:grid;place-items:center}
   .add:hover{background:var(--brown-2)}
   .perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
@@ -224,20 +224,96 @@
 <script>
 (function () {
   var PRODUCTS = [
-    { id:'p1', cat:'choc', em:'🍫', name:'شوكولاتة بلجيكي داكن ٧٠٪', desc:'قطعة ١٠٠ جم — كاكاو ٧٠٪', price:95, old:120, rate:4.8, g:'g1' },
-    { id:'p2', cat:'box',  em:'🎁', name:'بوكس هدايا كلاسيك', desc:'٢٤ قطعة مشكّلة + كارت إهداء', price:340, old:400, rate:4.9, g:'g2' },
-    { id:'p3', cat:'choc', em:'🍬', name:'ترافل بالبندق', desc:'٩ قطع — حشوة بندق كامل', price:150, rate:4.7, g:'g3' },
-    { id:'p4', cat:'oriental', em:'🍮', name:'كنافة بالشوكولاتة', desc:'علبة ٥٠٠ جم — طازة', price:180, rate:4.6, g:'g4' },
-    { id:'p5', cat:'box',  em:'💝', name:'بوكس العروسين', desc:'٤٨ قطعة + توزيعات', price:890, old:1050, rate:5.0, g:'g2' },
-    { id:'p6', cat:'choc', em:'🍫', name:'شوكولاتة بالحليب', desc:'قطعة ١٠٠ جم — كلاسيك', price:75, rate:4.5, g:'g1' },
-    { id:'p7', cat:'oriental', em:'🥮', name:'بسكويت بالتمر', desc:'٢٤ قطعة — بدون سكر مضاف', price:130, rate:4.4, g:'g4' },
-    { id:'p8', cat:'box',  em:'🎀', name:'بوكس صغير للمكتب', desc:'١٢ قطعة + مفاجأة', price:210, rate:4.6, g:'g3' },
-    { id:'p9', cat:'drink', em:'☕', name:'شوكولاتة ساخنة (مسحوق)', desc:'٢٥٠ جم — تكفي ١٢ كوب', price:110, rate:4.7, g:'g4' },
-    { id:'p10',cat:'drink', em:'🥛', name:'شوكولاتة بالحليب للاطفال', desc:'٢٠٠ جم — أقل سكر', price:90, rate:4.3, g:'g1' },
-    { id:'p11',cat:'choc', em:'🌰', name:'شوكولاتة بالبندق', desc:'قطعة ١٠٠ جم — بندق محمّص', price:105, rate:4.8, g:'g2' },
-    { id:'p12',cat:'oriental', em:'🍯', name:'حلاوة بالشوكولاتة', desc:'علبة ٤٠٠ جم', price:140, rate:4.2, g:'g3' }
+    { id:'p1', cat:'choc', art:'bar', name:'شوكولاتة بلجيكي داكن ٧٠٪', desc:'قطعة ١٠٠ جم — كاكاو ٧٠٪', price:95, old:120, rate:4.8, g:'g1' },
+    { id:'p2', cat:'box',  art:'box', name:'بوكس هدايا كلاسيك', desc:'٢٤ قطعة مشكّلة + كارت إهداء', price:340, old:400, rate:4.9, g:'g2' },
+    { id:'p3', cat:'choc', art:'truffle', name:'ترافل بالبندق', desc:'٩ قطع — حشوة بندق كامل', price:150, rate:4.7, g:'g3' },
+    { id:'p4', cat:'oriental', art:'oriental', name:'كنافة بالشوكولاتة', desc:'علبة ٥٠٠ جم — طازة', price:180, rate:4.6, g:'g4' },
+    { id:'p5', cat:'box',  art:'box2', name:'بوكس العروسين', desc:'٤٨ قطعة + توزيعات', price:890, old:1050, rate:5.0, g:'g2' },
+    { id:'p6', cat:'choc', art:'bar2', name:'شوكولاتة بالحليب', desc:'قطعة ١٠٠ جم — كلاسيك', price:75, rate:4.5, g:'g1' },
+    { id:'p7', cat:'oriental', art:'biscuit', name:'بسكويت بالتمر', desc:'٢٤ قطعة — بدون سكر مضاف', price:130, rate:4.4, g:'g4' },
+    { id:'p8', cat:'box',  art:'box3', name:'بوكس صغير للمكتب', desc:'١٢ قطعة + مفاجأة', price:210, rate:4.6, g:'g3' },
+    { id:'p9', cat:'drink', art:'drink', name:'شوكولاتة ساخنة (مسحوق)', desc:'٢٥٠ جم — تكفي ١٢ كوب', price:110, rate:4.7, g:'g4' },
+    { id:'p10',cat:'drink', art:'drink2', name:'شوكولاتة بالحليب للاطفال', desc:'٢٠٠ جم — أقل سكر', price:90, rate:4.3, g:'g1' },
+    { id:'p11',cat:'choc', art:'truffle2', name:'شوكولاتة بالبندق', desc:'قطعة ١٠٠ جم — بندق محمّص', price:105, rate:4.8, g:'g2' },
+    { id:'p12',cat:'oriental', art:'oriental2', name:'حلاوة بالشوكولاتة', desc:'علبة ٤٠٠ جم', price:140, rate:4.2, g:'g3' }
   ];
   var CATS = [ {id:'all',n:'كل المنتجات'}, {id:'choc',n:'شوكولاتة'}, {id:'box',n:'بوكسات هدايا'}, {id:'oriental',n:'حلويات شرقية'}, {id:'drink',n:'مشروبات'} ];
+
+
+  /* ---- inline SVG product art (no external images) ---- */
+  function art(kind, size) {
+    var s = size || 86;
+    var o = '<svg viewBox="0 0 100 100" width="' + s + '" height="' + s + '" aria-hidden="true" style="display:block">';
+    var shadow = '<ellipse cx="50" cy="86" rx="30" ry="5" fill="rgba(59,29,18,.14)"/>';
+    var gold = '#e0b26b', dark = '#3b1d12', mid = '#5a2e1c', milk = '#8a4d2a', cream = '#f0dcc0';
+    switch (kind) {
+      case 'bar':
+        return o + shadow +
+          '<rect x="20" y="22" width="60" height="52" rx="7" fill="' + dark + '"/>' +
+          '<g fill="' + mid + '"><rect x="26" y="28" width="21" height="18" rx="3"/><rect x="53" y="28" width="21" height="18" rx="3"/>' +
+          '<rect x="26" y="50" width="21" height="18" rx="3"/><rect x="53" y="50" width="21" height="18" rx="3"/></g>' +
+          '<path d="M20 66 L80 30" stroke="' + gold + '" stroke-width="7" stroke-linecap="round" opacity=".92"/>' +
+          '</svg>';
+      case 'bar2':
+        return o + shadow +
+          '<rect x="20" y="22" width="60" height="52" rx="7" fill="' + milk + '"/>' +
+          '<g fill="#a3643a"><rect x="26" y="28" width="21" height="18" rx="3"/><rect x="53" y="28" width="21" height="18" rx="3"/>' +
+          '<rect x="26" y="50" width="21" height="18" rx="3"/><rect x="53" y="50" width="21" height="18" rx="3"/></g>' +
+          '<circle cx="74" cy="30" r="6" fill="' + gold + '" opacity=".9"/></svg>';
+      case 'truffle':
+        return o + shadow +
+          '<circle cx="35" cy="58" r="17" fill="' + dark + '"/><circle cx="63" cy="60" r="15" fill="' + mid + '"/>' +
+          '<circle cx="50" cy="36" r="14" fill="' + milk + '"/>' +
+          '<path d="M30 50 Q50 34 70 52" stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="42" cy="62" r="2.4" fill="' + cream + '"/><circle cx="58" cy="64" r="2" fill="' + cream + '"/>' +
+          '<circle cx="50" cy="33" r="2.2" fill="' + cream + '"/></svg>';
+      case 'truffle2':
+        return o + shadow +
+          '<circle cx="50" cy="56" r="24" fill="' + mid + '"/>' +
+          '<circle cx="50" cy="56" r="24" fill="none" stroke="' + dark + '" stroke-width="3" stroke-dasharray="6 5" opacity=".6"/>' +
+          '<circle cx="50" cy="26" r="11" fill="' + milk + '"/>' +
+          '<circle cx="50" cy="26" r="11" fill="none" stroke="' + gold + '" stroke-width="2.5"/>' +
+          '<circle cx="43" cy="52" r="3" fill="' + cream + '"/><circle cx="56" cy="58" r="2.6" fill="' + cream + '"/></svg>';
+      case 'box':
+      case 'box2':
+      case 'box3':
+        var lidY = kind === 'box2' ? 30 : 34;
+        return o + shadow +
+          '<rect x="22" y="' + (lidY + 14) + '" width="56" height="30" rx="5" fill="' + dark + '"/>' +
+          '<rect x="18" y="' + lidY + '" width="64" height="16" rx="5" fill="' + mid + '"/>' +
+          '<rect x="46" y="' + lidY + '" width="8" height="44" fill="' + gold + '"/>' +
+          '<path d="M50 ' + lidY + ' q-14 -14 -4 -16 q9 -2 4 16z" fill="' + gold + '"/>' +
+          '<path d="M50 ' + lidY + ' q14 -14 4 -16 q-9 -2 -4 16z" fill="' + gold + '"/>' +
+          (kind === 'box3' ? '<circle cx="30" cy="' + (lidY + 26) + '" r="3" fill="' + gold + '" opacity=".7"/><circle cx="70" cy="' + (lidY + 26) + '" r="3" fill="' + gold + '" opacity=".7"/>' : '') +
+          '</svg>';
+      case 'oriental':
+        return o + shadow +
+          '<rect x="18" y="34" width="64" height="40" rx="7" fill="' + cream + '"/>' +
+          '<rect x="18" y="34" width="64" height="40" rx="7" fill="none" stroke="' + gold + '" stroke-width="2.5"/>' +
+          '<path d="M24 48 H76 M24 60 H76" stroke="' + milk + '" stroke-width="4" stroke-linecap="round" opacity=".55"/>' +
+          '<circle cx="34" cy="42" r="3" fill="#7a9e5a"/><circle cx="50" cy="66" r="3" fill="#7a9e5a"/><circle cx="66" cy="42" r="3" fill="#7a9e5a"/></svg>';
+      case 'oriental2':
+        return o + shadow +
+          '<rect x="20" y="30" width="60" height="46" rx="8" fill="' + milk + '"/>' +
+          '<rect x="20" y="30" width="60" height="16" rx="8" fill="' + gold + '" opacity=".85"/>' +
+          '<path d="M30 56 H70" stroke="' + cream + '" stroke-width="4" stroke-linecap="round" opacity=".8"/>' +
+          '<circle cx="40" cy="64" r="2.6" fill="' + cream + '"/><circle cx="54" cy="66" r="2.6" fill="' + cream + '"/></svg>';
+      case 'biscuit':
+        return o + shadow +
+          '<circle cx="50" cy="56" r="24" fill="' + mid + '"/>' +
+          '<circle cx="50" cy="56" r="24" fill="none" stroke="' + dark + '" stroke-width="3" opacity=".5"/>' +
+          '<g fill="' + dark + '"><circle cx="42" cy="48" r="3.2"/><circle cx="58" cy="50" r="3.2"/><circle cx="46" cy="63" r="3.2"/><circle cx="60" cy="64" r="2.6"/></g></svg>';
+      case 'drink':
+      case 'drink2':
+        return o + shadow +
+          '<path d="M30 40 h40 l-5 40 a6 6 0 0 1 -6 5 h-18 a6 6 0 0 1 -6 -5 z" fill="' + (kind === 'drink' ? dark : milk) + '"/>' +
+          '<rect x="26" y="34" width="48" height="9" rx="4.5" fill="' + gold + '"/>' +
+          '<path d="M42 26 q6 -8 12 0" stroke="' + gold + '" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>' +
+          '<path d="M34 52 q16 6 32 0" stroke="' + cream + '" stroke-width="3" fill="none" opacity=".35"/></svg>';
+      default:
+        return o + shadow + '<rect x="22" y="30" width="56" height="44" rx="8" fill="' + dark + '"/></svg>';
+    }
+  }
 
   var cart = {};        // id -> qty
   var cat = 'all', query = '', pay = 'cod';
@@ -277,7 +353,7 @@
       el.className = 'pcard';
       var off = p.old ? '<span class="off">-' + Math.round((1 - p.price / p.old) * 100) + '%</span>' : '';
       el.innerHTML =
-        '<div class="ph ' + p.g + '">' + off + p.em + '</div>' +
+        '<div class="ph ' + p.g + '">' + off + art(p.art) + '</div>' +
         '<div class="info"><h3>' + p.name + '</h3><div class="desc">' + p.desc + '</div>' +
         '<div class="stars">★★★★★ <span class="muted">' + p.rate + '</span></div>' +
         '<div class="row"><span class="price">' + money(p.price) + (p.old ? '<s>' + money(p.old) + '</s>' : '') + '</span>' +
@@ -317,7 +393,7 @@
       body.innerHTML = '<div class="empty">السلة فاضية — اختار حاجة من المنتجات.</div>';
     } else {
       body.innerHTML = list.map(function (i) {
-        return '<div class="ci"><div class="thumb">' + i.p.em + '</div>' +
+        return '<div class="ci"><div class="thumb">' + art(i.p.art, 34) + '</div>' +
           '<div style="flex:1"><div class="nm">' + i.p.name + '</div>' +
           '<div class="pr">' + money(i.p.price) + '</div>' +
           '<div class="qty"><button data-dec="' + i.p.id + '">−</button><b>' + i.q + '</b><button data-inc="' + i.p.id + '">+</button></div></div>' +
