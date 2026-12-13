@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b1220">
+<title>محاكي قطارات مصر — برايم هب</title>
+<meta name="description" content="محاكي قطار مصري في المتصفح: منظر من الكابينة، محطات الساحل الشمالي، مسرع وفرامل وأبواب وزامير، وتقييم التزام بالمواعيد.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='30' font-weight='700' text-anchor='middle' fill='%23ffd166'%3E%E2%9A%99%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1220;color:#fff;
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #hud{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+    padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));pointer-events:none}
+  .top{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .chip{background:rgba(9,18,36,.66);border:1px solid rgba(255,255,255,.16);border-radius:11px;
+    padding:4px 8px;text-align:center;min-width:58px;backdrop-filter:blur(6px)}
+  .chip b{display:block;font-size:.95rem;line-height:1.15;font-weight:800}
+  .chip span{font-size:.58rem;opacity:.72;display:block}
+  .chip.lim b{color:#ffd166}
+  .chip.bad b{color:#ff6b6b}
+  .chip.st b{font-size:.9rem;color:#9fe6ff}
+  .prog{position:relative;height:26px;margin:8px auto 0;max-width:560px;width:100%;
+    background:rgba(9,18,36,.6);border:1px solid rgba(255,255,255,.14);border-radius:13px;overflow:hidden}
+  .prog i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#0e8f7a,#2fd3a6)}
+  .prog b{position:absolute;inset:0;display:grid;place-items:center;font-size:.68rem;font-weight:700;letter-spacing:.2px}
+  .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .drv{display:flex;flex-direction:column;gap:8px}
+  .drv button{pointer-events:auto;border:1px solid rgba(255,255,255,.2);border-radius:18px;color:#fff;
+    font-family:inherit;font-weight:800;font-size:.95rem;background:rgba(9,18,36,.66);backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s,background .12s}
+  .drv button:active,.drv button.on{transform:scale(.97);background:rgba(255,209,102,.24);border-color:#ffd166}
+  .drv button small{font-size:.58rem;font-weight:600;opacity:.72}
+  .big{width:104px;height:86px}
+  .grid{display:grid;grid-template-columns:repeat(2,66px);gap:8px}
+  .grid button{pointer-events:auto;width:66px;height:58px;border-radius:16px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(9,18,36,.66);color:#fff;font-family:inherit;font-weight:700;font-size:.72rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;backdrop-filter:blur(6px)}
+  .grid button .ic{display:block;height:20px}
+  .grid button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .grid button.on{background:rgba(47,211,166,.22);border-color:#2fd3a6}
+  .grid button.off{opacity:.55}
+  #toast{position:fixed;top:calc(96px + env(safe-area-inset-top));inset-inline:0;display:flex;justify-content:center;
+    pointer-events:none;opacity:0;transition:opacity .25s}
+  #toast.show{opacity:1}
+  #toast span{background:rgba(255,209,102,.95);color:#221a00;font-weight:800;font-size:.82rem;padding:7px 14px;border-radius:20px;box-shadow:0 8px 22px -12px #000}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,rgba(17,34,64,.94),rgba(5,10,20,.97))}
+  .screen.hide{display:none}
+  .screen h1{margin:0;font-size:1.5rem;letter-spacing:-.4px}
+  .screen p{margin:0;max-width:430px;font-size:.86rem;line-height:1.95;color:#c9d3e6}
+  .screen .cta{pointer-events:auto;margin-top:6px;border:none;border-radius:16px;padding:14px 30px;font-family:inherit;
+    font-weight:800;font-size:1rem;background:linear-gradient(180deg,#ffe08a,#ffd166);color:#2a1e00;
+    box-shadow:0 14px 30px -16px rgba(255,209,102,.9);cursor:pointer}
+  .keys{display:grid;gap:6px;font-size:.78rem;color:#aab6cc;text-align:start;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 16px;max-width:430px;width:100%}
+  .keys b{color:#ffd166}
+  .stars{font-size:1.6rem;letter-spacing:6px;color:#ffd166}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));gap:8px;max-width:430px;width:100%}
+  .stats div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;font-size:.72rem;color:#aab6cc}
+  .stats div b{display:block;font-size:1.05rem;color:#fff}
+  .brand{position:fixed;bottom:calc(6px + env(safe-area-inset-bottom));inset-inline-start:50%;transform:translateX(50%);
+    font-size:.58rem;color:rgba(255,255,255,.35);pointer-events:none}
+  @media (max-height:430px){ .big{width:88px;height:64px} .chip{padding:3px 8px} .chip b{font-size:.88rem} }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div>
+    <div class="top">
+      <div class="chip st"><b id="stName">—</b><span>المحطة الجاية</span></div>
+      <div class="chip"><b id="clock">16:50</b><span>الساعة</span></div>
+      <div class="chip" id="spdChip"><b id="spd">0</b><span>السرعة كم/س</span></div>
+      <div class="chip lim"><b id="lim">120</b><span>حد السرعة</span></div>
+      <div class="chip" id="delayChip"><b id="delay">0</b><span>التأخير بالدقايق</span></div>
+    </div>
+    <div class="prog"><i id="prog"></i><b id="progTxt">—</b></div>
+  </div>
+
+  <div class="bottom">
+    <div class="drv">
+      <button id="btnUp" class="big">مسرّع<small>اضغط وامسك</small></button>
+      <button id="btnDn" class="big">فرامل<small>اضغط وامسك</small></button>
+    </div>
+    <div class="grid">
+      <button id="btnDoor"><span class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="15.5" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg></span>أبواب</button>
+      <button id="btnHorn"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6l-6 4H4z"/><path d="M16.5 9.2c1.6 1.6 1.6 4 0 5.6"/></svg></span>زمامير</button>
+      <button id="btnLight" class="on"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4.2"/><path d="M9.5 16.5h5M10.5 19.5h3"/></svg></span>أنوار</button>
+      <button id="btnPause"><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="6" width="3.4" height="12" fill="currentColor" stroke="none"/><rect x="13.6" y="6" width="3.4" height="12" fill="currentColor" stroke="none"/></svg></span>إيقاف</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><span></span></div>
+
+<div class="screen" id="startScreen">
+  <h1>محاكي قطارات مصر</h1>
+  <p>سوّق القطر من الإسكندرية لمطروح. التزم بحد السرعة، قف في المحطات، افتح الأبواب، ووصل في معادك.</p>
+  <div class="keys">
+    <div><b>مسرّع</b> يزود السرعة — <b>فرامل</b> يوقف القطر</div>
+    <div><b>أبواب</b> تفتح بس والقطر واقف في المحطة</div>
+    <div><b>زمامير</b> للتنبيه، <b>أنوار</b> للتبديل</div>
+    <div>على الكمبيوتر: <b>↑/W</b> مسرّع، <b>↓/S</b> فرامل، <b>D</b> أبواب، <b>H</b> زمامير</div>
+  </div>
+  <button class="cta" id="startBtn">ابدأ الرحلة</button>
+</div>
+
+<div class="screen hide" id="endScreen">
+  <h1 id="endTitle">وصلت مطروح</h1>
+  <div class="stars" id="endStars">★★★</div>
+  <p id="endMsg"></p>
+  <div class="stats">
+    <div>التأخير الكلي<b id="sDelay">—</b></div>
+    <div>دقايق فوق الحد<b id="sOver">—</b></div>
+    <div>محطات اتوقفت<b id="sStops">—</b></div>
+    <div>محطات اتعدت<b id="sMiss">—</b></div>
+  </div>
+  <button class="cta" id="againBtn">جرّب تاني</button>
+</div>
+
+<div class="brand">برايم هب — ديمو</div>
+<script>
+/* ============ data ============ */
+const STATIONS = [
+  {name:'الحمام',          km:24,  arr:17*60+4,  dwell:10},
+  {name:'العلمين',         km:50,  arr:17*60+19, dwell:12},
+  {name:'سيدي عبدالرحمن',  km:70,  arr:17*60+30, dwell:10},
+  {name:'الضبعة',          km:98,  arr:17*60+46, dwell:10},
+  {name:'مطروح',           km:130, arr:18*60+4,  dwell:12}
+];
+const LIMITS = [ {km:0,lim:120}, {km:12,lim:160}, {km:34,lim:140}, {km:46,lim:100},
+                 {km:60,lim:140}, {km:80,lim:120}, {km:110,lim:110} ];
+const TS = 12; /* تسريع الوقت: كل ثانية حقيقية = ١٢ ثانية في الرحلة */
+const START_CLOCK = 16*60+50;
+const TOTAL_KM = STATIONS[STATIONS.length-1].km;
+
+/* ============ state ============ */
+const S = {
+  running:false, paused:false, t:0, pos:0, v:0, throttle:0, brake:0,
+  doors:false, lights:true, horn:0, nextIdx:0, over:0, missed:0, stops:0,
+  delaySum:0, lastDelay:0, end:false, arrivedAt:null, servedFlag:false,
+  toastT:0, doorBlockedT:0
+};
+
+/* ============ dom ============ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const el = id => document.getElementById(id);
+const $stName=el('stName'), $clock=el('clock'), $spd=el('spd'), $lim=el('lim'), $delay=el('delay');
+const $spdChip=el('spdChip'), $delayChip=el('delayChip'), $prog=el('prog'), $progTxt=el('progTxt');
+const $toast=el('toast'), $toastTxt=$toast.firstElementChild;
+
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize', resize);
+
+/* ============ helpers ============ */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const kmh = v => v*3.6;
+function limitAt(km){ let l=LIMITS[0].lim; for(const s of LIMITS){ if(km>=s.km) l=s.lim; } return l; }
+function curStation(){ return STATIONS[S.nextIdx] || null; }
+function clockText(minutes){
+  const m = ((Math.floor(minutes)%1440)+1440)%1440;
+  return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+}
+function toast(msg){ $toastTxt.textContent=msg; $toast.classList.add('show'); S.toastT-=0; clearTimeout(toast._t);
+  toast._t=setTimeout(()=>$toast.classList.remove('show'),1800); }
+
+/* ============ physics ============ */
+function step(dt){
+  if(!S.running || S.paused || S.end) return;
+  const dts = dt*TS;
+  S.t += dts;
+
+  const lim = limitAt(S.pos/1000);
+  let thr = S.throttle, brk = S.brake;
+  if(S.doors){ thr = 0; if(S.brake===0 && S.v>0.2){ brk = 0; } }
+
+  const a = thr*Math.max(0.15, 0.62 - S.v/70) - brk*1.55 - 0.000022*S.v*Math.abs(S.v) - (S.v>0.05?0.05:0);
+  S.v = Math.max(0, S.v + a*dts);
+  S.pos += S.v*dts;
+
+  if(kmh(S.v) > lim+3) S.over += dts;
+  if(S.horn>0) S.horn = Math.max(0, S.horn-dt);
+
+  /* station handling */
+  const st = curStation();
+  if(st){
+    const d = st.km*1000 - S.pos;
+    if(d < 320 && d > -320 && kmh(S.v) < 2 && S.arrivedAt===null){
+      S.arrivedAt = S.t;
+      const sched = (st.arr- START_CLOCK)*60;
+      S.lastDelay = Math.max(0, (S.t - sched)/60); /* الوصول بدري مش تأخير */
+      S.delaySum += S.lastDelay;
+      S.stops++;
+      toast(S.lastDelay>0.9? ('وصلت '+st.name+' متأخر '+Math.round(S.lastDelay)+' دقيقة')
+                          : ('وصلت '+st.name+' في المعاد'));
+    }
+    if(S.arrivedAt!==null && S.doors) S.servedFlag=true;
+    if(S.servedFlag && !S.doors && S.v>0.5){
+      S.servedFlag=false; S.arrivedAt=null; S.nextIdx++;
+      if(S.nextIdx>=STATIONS.length) finish();
+    }
+    if(d < -400 && S.arrivedAt===null){
+      S.missed++; S.nextIdx++; toast('عدّيت محطة '+st.name+' من غير وقفة');
+      if(S.nextIdx>=STATIONS.length) finish();
+    }
+  }
+  if(S.pos/1000 > TOTAL_KM+2 && !S.end) finish();
+}
+/* ============ camera ============ */
+let horizon=0, focal=0, camH=6.6;
+function setupCam(){
+  horizon = H*(W>H?0.44:0.36);
+  focal = (H*0.94 - horizon)*10/camH;
+}
+function curveLat(z){
+  const ph = S.pos/620;
+  return 0.055*Math.sin(ph*0.9)*z + 0.00022*Math.cos(ph*0.7)*z*z;
+}
+function proj(xw,z){ z = Math.max(z,3);
+  return { x: W/2 + focal*(xw + curveLat(z))/z, y: horizon + focal*camH/z };
+}
+function hash(n){ const x = Math.sin(n*127.1+311.7)*43758.5453; return x - Math.floor(x); }
+
+/* ============ drawing ============ */
+function drawSky(){
+  const g = ctx.createLinearGradient(0,0,0,horizon+40);
+  g.addColorStop(0,'#0d1b34'); g.addColorStop(.35,'#2b3f63'); g.addColorStop(.62,'#8a6b7a');
+  g.addColorStop(.84,'#d99a6c'); g.addColorStop(1,'#f0c48a');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,horizon+42);
+  const sx = W*0.72, sy = horizon-26;
+  const sg = ctx.createRadialGradient(sx,sy,4,sx,sy,120);
+  sg.addColorStop(0,'rgba(255,231,178,.95)'); sg.addColorStop(.3,'rgba(255,199,120,.45)'); sg.addColorStop(1,'rgba(255,180,110,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sx,sy,120,0,7); ctx.fill();
+  const off = -(S.pos*0.35)%260;
+  ctx.fillStyle='rgba(30,38,60,.72)';
+  for(let i=-1;i<Math.ceil(W/26)+2;i++){
+    const bx = i*26 + off, hh = 8 + hash(Math.round((bx-off)/26)+i)*30;
+    ctx.fillRect(bx, horizon-hh, 22, hh+4);
+  }
+  const hz = ctx.createLinearGradient(0,horizon-30,0,horizon+26);
+  hz.addColorStop(0,'rgba(240,196,138,0)'); hz.addColorStop(.6,'rgba(240,196,138,.5)'); hz.addColorStop(1,'rgba(214,178,140,0)');
+  ctx.fillStyle=hz; ctx.fillRect(0,horizon-30,W,56);
+}
+function drawGround(){
+  const g = ctx.createLinearGradient(0,horizon,0,H);
+  g.addColorStop(0,'#b99a6d'); g.addColorStop(.35,'#a98a5e'); g.addColorStop(1,'#7d6543');
+  ctx.fillStyle=g; ctx.fillRect(0,horizon,W,H-horizon);
+  ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=1;
+  for(let i=0;i<26;i++){ const z=40+i*24, p=proj((hash(i)-0.5)*260, z), p2=proj((hash(i+9)-0.5)*260, z+18);
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p2.x,p2.y); ctx.stroke(); }
+}
+function drawTrack(){
+  const zs=[]; let z=560; while(z>6){ zs.push(z); z*=0.945; }
+  ctx.beginPath();
+  let p = proj(-2.5, zs[0]); ctx.moveTo(p.x,p.y);
+  for(const zz of zs){ p=proj(-2.5,zz); ctx.lineTo(p.x,p.y); }
+  for(let i=zs.length-1;i>=0;i--){ p=proj(2.5,zs[i]); ctx.lineTo(p.x,p.y); }
+  ctx.closePath(); ctx.fillStyle='#8a8071'; ctx.fill();
+  ctx.strokeStyle='rgba(120,110,96,.55)'; ctx.lineWidth=1; ctx.stroke();
+  for(const zz of zs){
+    if(zz>300) continue;
+    const a=proj(-1.55,zz), b=proj(1.55,zz);
+    ctx.strokeStyle='rgba(92,72,50,.85)'; ctx.lineWidth=clamp(focal*0.10/zz,.5,7);
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  }
+  for(let i=0;i<zs.length-1;i++){
+    const z1=zs[i], z2=zs[i+1];
+    for(const side of [-0.7175,0.7175]){
+      const a=proj(side-0.035,z1), b=proj(side+0.035,z1), c=proj(side+0.035,z2), d=proj(side-0.035,z2);
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y);
+      ctx.closePath(); ctx.fillStyle = z1<90? '#d9dde4' : '#b9c0cb'; ctx.fill();
+    }
+  }
+  const base = Math.floor((S.pos+10)/55);
+  let prev=null;
+  for(let i=0;i<9;i++){
+    const zAbs=(base+i)*55, zz=zAbs-S.pos; if(zz<45) continue;
+    const foot=proj(-4.6,zz);
+    const hgt = Math.min(H*0.6, focal*7.2/zz);
+    ctx.strokeStyle='rgba(40,48,66,.9)'; ctx.lineWidth=clamp(focal*0.16/zz,.6,9);
+    ctx.beginPath(); ctx.moveTo(foot.x,foot.y); ctx.lineTo(foot.x, foot.y-hgt); ctx.stroke();
+    const arm=proj(-0.6,zz);
+    ctx.beginPath(); ctx.moveTo(foot.x, foot.y-hgt); ctx.lineTo(arm.x, arm.y-hgt); ctx.stroke();
+    if(prev){ ctx.strokeStyle='rgba(30,36,52,.6)'; ctx.beginPath();
+      ctx.moveTo(prev.x,prev.y); ctx.lineTo(arm.x,arm.y-hgt); ctx.stroke(); }
+    prev={x:arm.x,y:arm.y-hgt};
+  }
+}
+function drawScenery(){
+  const base = Math.floor((S.pos+6)/23);
+  for(let i=0;i<34;i++){
+    const zAbs=(base+i)*23, zz=zAbs-S.pos; if(zz<7) continue;
+    const h1=hash(i*3.1+base), h2=hash(i*7.7+base*2);
+    const xw=(h1<.5?-1:1)*(11+h2*55);
+    const p=proj(xw,zz), s=clamp(focal*1.5/zz,1,42);
+    ctx.fillStyle = h2>.55? 'rgba(88,104,64,.85)' : 'rgba(96,80,58,.85)';
+    ctx.beginPath(); ctx.ellipse(p.x,p.y,s*0.7,s*0.45,0,0,7); ctx.fill();
+  }
+  const bbase = Math.floor((S.pos+20)/95);
+  for(let i=0;i<14;i++){
+    const zAbs=(bbase+i)*95, zz=zAbs-S.pos; if(zz<25) continue;
+    const h1=hash(i*5.3+bbase), h2=hash(i*2.9+bbase*3);
+    const xw=(h1<.5?-1:1)*(38+h2*70);
+    const w=14+h1*22, ht=9+h2*26;
+    const p=proj(xw,zz), p2=proj(xw+w,zz);
+    const top = p.y - focal*ht/zz;
+    const wid = Math.max(2, Math.abs(p2.x-p.x));
+    ctx.fillStyle='rgba(58,52,58,.92)'; ctx.fillRect(Math.min(p.x,p2.x), top, wid, p.y-top);
+    ctx.fillStyle='rgba(255,214,140,.5)';
+    const rows=Math.max(1,Math.floor(ht/4));
+    for(let r=0;r<rows;r++){ for(let c=0;c<3;c++){
+      if(hash(i*17+r*3+c)>.55) continue;
+      ctx.fillRect(Math.min(p.x,p2.x)+wid*(0.15+c*0.28), top+(p.y-top)*(0.12+r/rows*0.8), Math.max(1,wid*0.12), Math.max(1,(p.y-top)/rows*0.3));
+    }}
+  }
+}
+function drawStation(){
+  const st = curStation(); if(!st) return;
+  const zs = st.km*1000 - S.pos;
+  if(zs < -900 || zs > 1600) return;
+  const P=(x,z)=>proj(x,z);
+  const lift=z=>focal*1.0/Math.max(z,3);
+  const z1=Math.max(zs-20, 26), z2=Math.max(zs+300, 60);
+  const a=P(2.4,z1), b=P(2.4,z2), c=P(9,z1), d=P(9,z2);
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(b.x,b.y-lift(z2)); ctx.lineTo(a.x,a.y-lift(z1)); ctx.closePath();
+  ctx.fillStyle='#a49d8e'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(a.x,a.y-lift(z1)); ctx.lineTo(c.x,c.y-lift(z1)); ctx.lineTo(d.x,d.y-lift(z2)); ctx.lineTo(b.x,b.y-lift(z2)); ctx.closePath();
+  ctx.fillStyle='#d9d3c5'; ctx.fill();
+  ctx.strokeStyle='#e8c14a'; ctx.lineWidth=Math.max(1, focal*0.1/Math.max(zs,40));
+  ctx.beginPath(); ctx.moveTo(a.x,a.y-lift(z1)); ctx.lineTo(b.x,b.y-lift(z2)); ctx.stroke();
+  const h=z=>focal*7.5/Math.max(z,3);
+  const e1=P(10,z1), e2=P(10,z2), f1=P(24,z1), f2=P(24,z2);
+  ctx.beginPath(); ctx.moveTo(e1.x,e1.y); ctx.lineTo(e2.x,e2.y); ctx.lineTo(e2.x,e2.y-h(z2)); ctx.lineTo(e1.x,e1.y-h(z1)); ctx.closePath();
+  ctx.fillStyle='#e3d9c6'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(e1.x,e1.y-h(z1)); ctx.lineTo(f1.x,f1.y-h(z1)); ctx.lineTo(f2.x,f2.y-h(z2)); ctx.lineTo(e2.x,e2.y-h(z2)); ctx.closePath();
+  ctx.fillStyle='#cfc4ae'; ctx.fill();
+  const ca=Math.max(zs+10,40), cb=Math.max(zs+200,60), ch=z=>focal*5.2/Math.max(z,3);
+  const k1=P(8.2,ca), k2=P(8.2,cb), k3=P(15.5,ca), k4=P(15.5,cb);
+  ctx.beginPath(); ctx.moveTo(k1.x,k1.y-ch(ca)); ctx.lineTo(k3.x,k3.y-ch(ca)); ctx.lineTo(k4.x,k4.y-ch(cb)); ctx.lineTo(k2.x,k2.y-ch(cb)); ctx.closePath();
+  ctx.fillStyle='rgba(47,93,118,.8)'; ctx.fill();
+  const zSign=Math.max(zs+30, 25);
+  const sp=P(3.4, zSign), fs=clamp(focal*0.85/zSign, 8, 34);
+  const sy = sp.y - lift(zSign) - focal*4.2/zSign;
+  ctx.save(); ctx.direction='rtl'; ctx.textAlign='center';
+  ctx.font='700 '+fs+'px Cairo, Tahoma, sans-serif';
+  const tw = ctx.measureText(st.name).width + fs*1.1;
+  ctx.fillStyle='rgba(10,22,40,.9)'; ctx.fillRect(sp.x-tw/2, sy-fs*1.15, tw, fs*1.45);
+  ctx.fillStyle='#ffd166'; ctx.fillText(st.name, sp.x, sy);
+  ctx.restore();
+}
+function drawCabin(){
+  const px = Math.max(10, W*0.035), top = Math.max(6, H*0.02);
+  ctx.fillStyle='rgba(8,14,26,.92)';
+  ctx.fillRect(0,0,W,top); ctx.fillRect(0,H-top*0.7,W,top*0.7);
+  ctx.fillRect(0,0,px,H); ctx.fillRect(W-px,0,px,H);
+  const g = ctx.createLinearGradient(0,0,W,0);
+  g.addColorStop(0,'rgba(255,255,255,.10)'); g.addColorStop(.5,'rgba(255,255,255,0)'); g.addColorStop(1,'rgba(255,255,255,.06)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+function render(){
+  setupCam();
+  drawSky(); drawGround(); drawScenery(); drawTrack(); drawStation(); drawCabin();
+}
+
+/* ============ hud ============ */
+function updateHud(){
+  const st = curStation();
+  const clock = START_CLOCK + S.t/60;
+  $clock.textContent = clockText(clock);
+  $spd.textContent = Math.round(kmh(S.v));
+  const lim = limitAt(S.pos/1000);
+  $lim.textContent = lim;
+  $spdChip.classList.toggle('bad', kmh(S.v) > lim+3);
+  const dl = S.arrivedAt!==null ? S.lastDelay : (st? Math.max(0,(S.t-(st.arr-START_CLOCK)*60)/60):0);
+  $delay.textContent = (dl>0.5? '+':'') + Math.round(dl);
+  $delayChip.classList.toggle('bad', dl > 3);
+  $stName.textContent = st? st.name : 'مطروح';
+  const pct = clamp(S.pos/(TOTAL_KM*1000)*100, 0, 100);
+  $prog.style.width = pct+'%';
+  const remain = st? Math.max(0,(st.km*1000 - S.pos)/1000) : 0;
+  $progTxt.textContent = st? (remain.toFixed(1)+' كم للمحطة — خلصت '+S.nextIdx+' من '+STATIONS.length) : 'آخر الخط';
+}
+
+/* ============ audio ============ */
+let ac=null;
+function beep(freq,dur,type){
+  try{ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(), g=ac.createGain();
+    o.type=type||'sawtooth'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.16, ac.currentTime+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+dur);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+dur+0.02);
+  }catch(e){}
+}
+function hornSound(){ beep(310,0.42,'sawtooth'); setTimeout(function(){beep(392,0.5,'sawtooth');},120); }
+
+/* ============ controls ============ */
+function hold(btn, on, off){
+  const down=e=>{ e.preventDefault(); btn.classList.add('on'); on(); };
+  const up=e=>{ e.preventDefault(); btn.classList.remove('on'); off(); };
+  btn.addEventListener('pointerdown',down);
+  btn.addEventListener('pointerup',up); btn.addEventListener('pointercancel',up); btn.addEventListener('pointerleave',up);
+}
+hold(el('btnUp'), ()=>S.throttle=1, ()=>S.throttle=0);
+hold(el('btnDn'), ()=>S.brake=1, ()=>S.brake=0);
+
+el('btnDoor').addEventListener('click',()=>{
+  if(!S.running||S.end) return;
+  if(S.doors){ S.doors=false; el('btnDoor').classList.remove('on'); toast('الأبواب قفلت'); return; }
+  const st = curStation();
+  const d = st? st.km*1000 - S.pos : 9999;
+  if(kmh(S.v) > 2){ toast('لازم توقف القطر الأول قبل ما تفتح الأبواب'); return; }
+  if(Math.abs(d) > 320){ toast('مفيش رصيف هنا — افتح الأبواب جوه المحطة'); return; }
+  S.doors=true; el('btnDoor').classList.add('on'); toast('الأبواب اتفتحت'); beep(520,0.12,'square');
+});
+el('btnHorn').addEventListener('click',()=>{ S.horn=1.2; hornSound(); });
+el('btnLight').addEventListener('click',()=>{ S.lights=!S.lights; el('btnLight').classList.toggle('on',S.lights); });
+el('btnPause').addEventListener('click',()=>{ S.paused=!S.paused;
+  el('btnPause').innerHTML = S.paused
+    ? '<span class="ic"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg></span>كمّل'
+    : '<span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="6" width="3.4" height="12" fill="currentColor" stroke="none"/><rect x="13.6" y="6" width="3.4" height="12" fill="currentColor" stroke="none"/></svg></span>إيقاف';
+  el('btnPause').classList.toggle('on',S.paused); });
+
+addEventListener('keydown',e=>{
+  if(e.repeat) return;
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){ S.throttle=1; el('btnUp').classList.add('on'); }
+  if(k==='arrowdown'||k==='s'){ S.brake=1; el('btnDn').classList.add('on'); }
+  if(k==='d') el('btnDoor').click();
+  if(k==='h') el('btnHorn').click();
+  if(k==='l') el('btnLight').click();
+  if(k===' '){ S.paused=!S.paused; }
+});
+addEventListener('keyup',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){ S.throttle=0; el('btnUp').classList.remove('on'); }
+  if(k==='arrowdown'||k==='s'){ S.brake=0; el('btnDn').classList.remove('on'); }
+});
+
+/* ============ flow ============ */
+function reset(){
+  Object.assign(S,{running:false,paused:false,t:0,pos:0,v:0,throttle:0,brake:0,doors:false,lights:true,
+    horn:0,nextIdx:0,over:0,missed:0,stops:0,delaySum:0,lastDelay:0,end:false,arrivedAt:null,servedFlag:false});
+  el('btnDoor').classList.remove('on');
+  el('btnPause').innerHTML='<span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="6" width="3.4" height="12" fill="currentColor" stroke="none"/><rect x="13.6" y="6" width="3.4" height="12" fill="currentColor" stroke="none"/></svg></span>إيقاف'; el('btnPause').classList.remove('on');
+}
+function start(){
+  reset(); S.running=true;
+  el('startScreen').classList.add('hide'); el('endScreen').classList.add('hide');
+  beep(660,0.12,'square');
+}
+function finish(){
+  S.end=true; S.running=false;
+  const score = clamp(100 - S.missed*18 - Math.abs(S.delaySum)*1.6 - (S.over/60)*3, 0, 100);
+  const stars = score>=85?3:score>=60?2:1;
+  el('endStars').textContent = '★'.repeat(stars) + '☆'.repeat(3-stars);
+  el('sDelay').textContent = S.delaySum.toFixed(1) + ' د';
+  el('sOver').textContent = (S.over/60).toFixed(1) + ' د';
+  el('sStops').textContent = S.stops + ' / ' + STATIONS.length;
+  el('sMiss').textContent = S.missed;
+  el('endTitle').textContent = score>=85? 'رحلة نضيفة — وصلت مطروح في المعاد' : score>=60? 'وصلت مطروح' : 'وصلت مطروح بس متأخر';
+  el('endMsg').textContent = score>=85? 'التزام بالمواعيد وسرعة تحت الحد. ده اللي بيخلي الركاب يحبوك.'
+    : score>=60? 'وصلت، بس فيه تأخير أو تجاوز للسرعة. جرّب تاني وحسّن النتيجة.'
+    : 'التأخير أو تجاوز السرعة كانوا كتير. خد بالك من حد السرعة واقف في المحطة في معادها.';
+  el('endScreen').classList.remove('hide');
+  beep(520,0.15,'sine'); setTimeout(function(){beep(392,0.3,'sine');},160);
+}
+el('startBtn').addEventListener('click', start);
+el('againBtn').addEventListener('click', start);
+
+/* ============ loop ============ */
+let last=0;
+function frame(ts){
+  if(!last) last=ts;
+  const dt = Math.min(0.05, (ts-last)/1000); last=ts;
+  step(dt); render(); updateHud();
+  requestAnimationFrame(frame);
+}
+resize(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
